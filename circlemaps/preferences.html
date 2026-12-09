@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuesioner Preferensi - CircleMaps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="frontend/js/api.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#1F452C',
+                            primary: '#275338',
+                            medium: '#3D694B',
+                            soft: '#EDF5EE',
+                            bg: '#F7F9F6',
+                            yellow: '#F5DC8C',
+                            yellowSoft: '#F8E39E',
+                            brown: '#423105',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex items-center justify-center p-4 lg:p-8">
+
+    <!-- Main Container Card -->
+    <div
+        class="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-100 min-h-[600px] relative">
+
+        <!-- LEFT PANEL: Progress & Info (lg:col-span-4) -->
+        <div
+            class="lg:col-span-4 bg-brand-soft p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden border-r border-slate-100">
+            <div class="w-48 h-48 rounded-full bg-brand-yellow/30 blur-2xl absolute -top-12 -left-12"></div>
+            <div class="w-48 h-48 rounded-full bg-brand-medium/10 blur-2xl absolute -bottom-16 -right-16"></div>
+
+            <!-- Header / Logo -->
+            <div class="relative z-10 flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+                    <i data-lucide="recycle" class="w-5 h-5"></i>
+                </div>
+                <span class="text-md font-bold text-brand-dark tracking-tight">CircleMaps</span>
+            </div>
+
+            <!-- Step Visualizer -->
+            <div class="relative z-10 my-8 lg:my-auto">
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-medium">Kustomisasi
+                    Akun</span>
+                <h2 class="text-2xl font-bold text-brand-dark mt-1 leading-tight">Bantu kami mengenal preferensimu</h2>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Kami akan menyesuaikan rekomendasi destinasi barang terbaik, titik daur ulang, dan peta berdasarkan
+                    kebiasaan serta tujuanmu.
+                </p>
+
+                <!-- Step List Progress -->
+                <div class="mt-8 space-y-4 hidden lg:block">
+                    <div class="flex items-center gap-3" id="prog-0">
+                        <span
+                            class="step-num w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold flex items-center justify-center transition-all">1</span>
+                        <span class="step-label text-xs font-bold text-brand-dark">Tujuan Utama</span>
+                    </div>
+                    <div class="flex items-center gap-3" id="prog-1">
+                        <span
+                            class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition-all">2</span>
+                        <span class="step-label text-xs font-semibold text-slate-400">Kebiasaan Barang</span>
+                    </div>
+                    <div class="flex items-center gap-3" id="prog-2">
+                        <span
+                            class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition-all">3</span>
+                        <span class="step-label text-xs font-semibold text-slate-400">Hal Paling Penting</span>
+                    </div>
+                    <div class="flex items-center gap-3" id="prog-3">
+                        <span
+                            class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition-all">4</span>
+                        <span class="step-label text-xs font-semibold text-slate-400">Kondisi Barang</span>
+                    </div>
+                    <div class="flex items-center gap-3" id="prog-4">
+                        <span
+                            class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition-all">5</span>
+                        <span class="step-label text-xs font-semibold text-slate-400">Prioritas Jarak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Mini Dots (Mobile) & Bar (General) -->
+            <div class="relative z-10">
+                <div class="flex items-center justify-between text-xs font-semibold text-brand-medium mb-1.5">
+                    <span>PROGRESS</span>
+                    <span id="step-counter">1 dari 5</span>
+                </div>
+                <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-brand-primary h-full w-[20%] transition-all duration-300"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Onboarding Cards (lg:col-span-8) -->
+        <div class="lg:col-span-8 p-8 lg:p-12 flex flex-col justify-between">
+
+            <div id="survey-content">
+                <!-- STEP 1: Main Goal -->
+                <div id="step-0" class="step-view space-y-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">What is your main goal in
+                            using CircleMaps?</h3>
+                        <p class="text-sm text-slate-500 mt-1">Choose the option that best describes your goal.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q0" value="get-money" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="banknote" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Get extra money</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Get value from items you no longer use.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q0" value="help-others" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Help others</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Give items to people who need them.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q0" value="second-life" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Give items a second life</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Repair and reuse items again.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q0" value="environment" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="leaf" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Protect the environment</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Reduce waste and recycle more items.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q0" value="all-possibilities" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-yellow/50 text-brand-brown flex items-center justify-center shrink-0">
+                                <i data-lucide="globe" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Explore all possibilities</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Find the best option for every item.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Usual Behavior with Unused Items -->
+                <div id="step-1" class="step-view space-y-6 hidden">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">What do you usually do
+                            with unused items?</h3>
+                        <p class="text-sm text-slate-500 mt-1">Choose the option that you most likely choose.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q1" value="sell" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="tag" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Sell them if they still have value</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q1" value="donate" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="gift" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Donate them to others</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q1" value="keep" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Keep them for future use</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q1" value="repair" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="wrench" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Repair them if they are damaged</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q1" value="trash" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-yellow/50 text-brand-brown flex items-center justify-center shrink-0">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Throw them away because I'm not sure what to
+                                    do with them</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Most Matter factors -->
+                <div id="step-2" class="step-view space-y-6 hidden">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">What matters most to you
+                            when deciding what to do with an item?</h3>
+                        <p class="text-sm text-slate-500 mt-1">Choose the option that you most likely choose.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q2" value="money-value" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="circle-dollar-sign" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">The potential money value</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q2" value="goodwill" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">The benefit of helpfulness</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q2" value="reusability" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">The opportunity to use it again</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q2" value="eco" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="leaf" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">The impact on the environment</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q2" value="combined" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-yellow/50 text-brand-brown flex items-center justify-center shrink-0">
+                                <i data-lucide="check-square" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">A combination of all factors</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Unused, good condition -->
+                <div id="step-3" class="step-view space-y-6 hidden">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">If an item is in good
+                            condition but you no longer use it, what would you do?</h3>
+                        <p class="text-sm text-slate-500 mt-1">Choose the option that you most likely choose.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q3" value="sell-good" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="tag" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Sell it to get extra money</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q3" value="donate-good" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="gift" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Donate it to people in need</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q3" value="share" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="share" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Give it to family or friends</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q3" value="keep-again" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="archive" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Keep it until I need it again</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q3" value="compare" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-yellow/50 text-brand-brown flex items-center justify-center shrink-0">
+                                <i data-lucide="scale" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Compare a few options first</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Important find destination -->
+                <div id="step-4" class="step-view space-y-6 hidden">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">How important is it for
+                            you to find a nearby destination?</h3>
+                        <p class="text-sm text-slate-500 mt-1">Choose the option that you most likely choose.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q4" value="very-important" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pinned" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Very important</p>
+                                <p class="text-xs text-slate-500 mt-0.5">I want the closest location.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q4" value="important" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">Important</p>
+                                <p class="text-xs text-slate-500 mt-0.5">As long as it fits my items.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q4" value="further-sell" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">I'm willing to go further if I can get a
+                                    good price</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Value comes first.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q4" value="further-donate" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">I'm willing to go further for donation</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Helping correctly is important.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                        <label
+                            class="opt-card flex items-start gap-4 p-4 rounded-2xl border-2 border-slate-100 hover:border-brand-primary/40 bg-slate-50/30 hover:bg-white transition cursor-pointer relative">
+                            <input type="radio" name="q4" value="closest" class="sr-only" />
+                            <div
+                                class="w-9 h-9 rounded-xl bg-brand-yellow/50 text-brand-brown flex items-center justify-center shrink-0">
+                                <i data-lucide="navigation" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-slate-800">I prefer the closest convenient option</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Zero hassle and minimal route travel.</p>
+                            </div>
+                            <div
+                                class="opt-check hidden w-5 h-5 rounded-full bg-brand-primary text-white items-center justify-center mt-2 shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation buttons -->
+            <div class="flex items-center justify-between pt-8 border-t border-slate-100 mt-8" id="nav-wrapper">
+                <button id="btn-back"
+                    class="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-500 font-semibold text-sm transition flex items-center gap-2 cursor-pointer invisible">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali</span>
+                </button>
+
+                <button id="btn-next" disabled
+                    class="px-6 py-2.5 rounded-xl bg-brand-primary text-white font-semibold text-sm transition flex items-center gap-2 hover:bg-brand-dark opacity-50 cursor-not-allowed">
+                    <span id="next-text">Lanjut</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SUCCESS DIALOG (Hidden initially, using original PreferencesSavedCard schema) -->
+    <div id="success-overlay"
+        class="hidden fixed inset-0 z-50 bg-brand-dark/40 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-2xl max-w-sm w-full text-center border border-slate-100 transform scale-95 opacity-0 transition-all duration-300 relative overflow-hidden"
+            id="success-card">
+
+            <!-- Vector Illustration (Decorative) -->
+            <div class="w-32 h-32 rounded-full bg-brand-yellow/50 absolute -top-10 -right-10 pointer-events-none"></div>
+            <div class="w-32 h-32 rounded-full bg-brand-soft absolute -bottom-10 -left-10 pointer-events-none"></div>
+
+            <!-- Earth/Heart Center Illustration -->
+            <div class="w-24 h-24 rounded-full bg-brand-soft/75 flex items-center justify-center mx-auto mb-5 relative">
+                <div class="w-16 h-16 rounded-full bg-brand-yellow/70 animate-ping absolute opacity-20"></div>
+                <div
+                    class="w-16 h-16 rounded-full bg-brand-primary/10 flex items-center justify-center text-brand-primary relative z-10">
+                    <i data-lucide="globe-2" class="w-10 h-10 animate-bounce"></i>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-extrabold text-brand-dark tracking-tight">Preferences Saved!</h3>
+            <p class="text-xs text-slate-500 mt-2.5 leading-relaxed px-2">
+                Kami telah merekam preferensi behavior Anda untuk menyesuaikan seluruh rekomendasi, misi, dan tujuan
+                ramah lingkungan Anda di CircleMaps.
+            </p>
+
+            <!-- Badge highlights (matching onboarding 8 right section preview) -->
+            <div class="grid grid-cols-3 gap-2 mt-5 py-3.5 px-2 bg-slate-50 border border-slate-100 rounded-2xl">
+                <div class="flex flex-col items-center">
+                    <i data-lucide="sliders" class="w-4 h-4 text-brand-primary mb-1"></i>
+                    <span class="text-[9px] font-bold text-slate-700">Set 5 Goals</span>
+                </div>
+                <div class="flex flex-col items-center border-x border-slate-200">
+                    <i data-lucide="thumbs-up" class="w-4 h-4 text-brand-primary mb-1"></i>
+                    <span class="text-[9px] font-bold text-slate-700">100% Custom</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-brand-primary mb-1"></i>
+                    <span class="text-[9px] font-bold text-slate-700">Verified Hubs</span>
+                </div>
+            </div>
+
+            <!-- Detail Card Banner -->
+            <div
+                class="mt-4 p-3 rounded-xl bg-brand-soft border border-brand-primary/10 flex items-center gap-2.5 text-left">
+                <div
+                    class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-brand-primary shrink-0 shadow-xs">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                </div>
+                <p class="text-[10px] text-brand-dark font-semibold leading-relaxed">
+                    Sistem CircleMaps telah dikalibrasi untuk memprioritaskan titik terdekat yang paling sesuai dengan
+                    kebutuhanmu.
+                </p>
+            </div>
+
+            <button onclick="goToHome()"
+                class="w-full mt-6 py-3 px-4 rounded-xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition">
+                <span>Explore My Recommendations</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentStep = 0;
+        const totalSteps = 5;
+        const answers = { q0: '', q1: '', q2: '', q3: '', q4: '' };
+
+        // Function toggle active states on card click
+        document.querySelectorAll('.opt-card').forEach(card => {
+            card.addEventListener('click', function (e) {
+                // Prevent default input behaviors
+                const input = this.querySelector('input[type="radio"]');
+                input.checked = true;
+
+                const name = input.name;
+                answers[name] = input.value;
+
+                // Reset sibling active styles
+                const siblings = this.parentElement.querySelectorAll('.opt-card');
+                siblings.forEach(sib => {
+                    sib.classList.remove('border-brand-primary', 'bg-white', 'shadow-xs');
+                    sib.classList.add('border-slate-100', 'bg-slate-50/30');
+                    sib.querySelector('.opt-check').classList.replace('flex', 'hidden');
+                });
+
+                // Set active styles
+                this.classList.remove('border-slate-100', 'bg-slate-50/30');
+                this.classList.add('border-brand-primary', 'bg-white', 'shadow-xs');
+                this.querySelector('.opt-check').classList.replace('hidden', 'flex');
+
+                // Check if next button should be enabled
+                validateCurrentStep();
+            });
+        });
+
+        function validateCurrentStep() {
+            const nextBtn = document.getElementById('btn-next');
+            if (answers[`q${currentStep}`]) {
+                nextBtn.removeAttribute('disabled');
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                nextBtn.setAttribute('disabled', 'true');
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // Step navigations
+        document.getElementById('btn-next').addEventListener('click', async () => {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                const button = document.getElementById('btn-next');
+                button.disabled = true;
+                try {
+                    await CircleMapsAPI.request('/preferences', {
+                        method: 'POST',
+                        body: {
+                            main_goal: answers.q0,
+                            usual_behavior: answers.q1,
+                            priority_factor: answers.q2,
+                            good_item_action: answers.q3,
+                            distance_priority: answers.q4
+                        }
+                    });
+                    showSuccessModal();
+                } catch (error) {
+                    if (!CircleMapsAPI.isAuthRedirectError(error)) {
+                        alert(error.message || 'Preferences could not be saved. Please try again.');
+                    }
+                } finally {
+                    button.disabled = false;
+                }
+            }
+        });
+
+        document.getElementById('btn-back').addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        function showStep(stepIndex) {
+            // Manage views visibility
+            document.querySelectorAll('.step-view').forEach((view, idx) => {
+                if (idx === stepIndex) {
+                    view.classList.remove('hidden');
+                } else {
+                    view.classList.add('hidden');
+                }
+            });
+
+            // Update counters & progress
+            document.getElementById('step-counter').textContent = `${stepIndex + 1} dari 5`;
+            const progressPercent = ((stepIndex + 1) / totalSteps) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Update step visualizer list
+            document.querySelectorAll('.step-num').forEach((num, idx) => {
+                if (idx === stepIndex) {
+                    num.className = 'step-num w-6 h-6 rounded-full bg-brand-primary text-white text-xs font-bold flex items-center justify-center transition-all';
+                    num.nextElementSibling.className = 'step-label text-xs font-bold text-brand-dark';
+                } else if (idx < stepIndex) {
+                    num.className = 'step-num w-6 h-6 rounded-full bg-brand-medium text-white text-xs font-bold flex items-center justify-center transition-all';
+                    num.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+                    num.nextElementSibling.className = 'step-label text-xs font-semibold text-brand-medium';
+                } else {
+                    num.className = 'step-num w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center transition-all';
+                    num.textContent = idx + 1;
+                    num.nextElementSibling.className = 'step-label text-xs font-semibold text-slate-400';
+                }
+            });
+            lucide.createIcons();
+
+            // Show back button
+            const backBtn = document.getElementById('btn-back');
+            if (stepIndex > 0) {
+                backBtn.classList.remove('invisible');
+            } else {
+                backBtn.classList.add('invisible');
+            }
+
+            // Modify Next / Finish texts
+            const nextText = document.getElementById('next-text');
+            if (stepIndex === totalSteps - 1) {
+                nextText.textContent = 'Simpan & Selesai';
+            } else {
+                nextText.textContent = 'Lanjut';
+            }
+
+            // Revalidate active view inputs
+            validateCurrentStep();
+        }
+
+        // Success Screen Overlay handlers
+        function showSuccessModal() {
+            const overlay = document.getElementById('success-overlay');
+            const card = document.getElementById('success-card');
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function goToHome() {
+            // Go to core Dashboard / Map interface
+            window.location.href = 'map.html';
+        }
+    </script>
+</body>
+
+</html>

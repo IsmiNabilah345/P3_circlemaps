@@ -1,0 +1,1002 @@
+basePath: /
+definitions:
+  handlers.aiChatMessage:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      message:
+        type: string
+      sender:
+        type: string
+    type: object
+  handlers.aiChatRequest:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+      message:
+        type: string
+    required:
+    - message
+    type: object
+  handlers.aiChatResponse:
+    properties:
+      reply:
+        type: string
+      sources:
+        items:
+          type: string
+        type: array
+    type: object
+  handlers.authResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+    type: object
+  handlers.createActivityRequest:
+    properties:
+      co2_saved_kg:
+        type: number
+      image_url:
+        type: string
+      item_name:
+        type: string
+      location_id:
+        minimum: 1
+        type: integer
+      recommended_action:
+        type: string
+      status:
+        type: string
+      waste_diverted_kg:
+        type: number
+    required:
+    - item_name
+    - location_id
+    type: object
+  handlers.createActivityResponse:
+    properties:
+      activity:
+        $ref: '#/definitions/models.Activity'
+      points_awarded:
+        type: integer
+    type: object
+  handlers.impactResponse:
+    properties:
+      circular_score:
+        type: integer
+      co2_saved_kg:
+        type: number
+      items_saved:
+        type: integer
+      items_scanned:
+        type: integer
+      most_common_action:
+        type: string
+      most_common_action_count:
+        type: integer
+      waste_diverted_kg:
+        type: number
+      weekly_progress:
+        items:
+          $ref: '#/definitions/models.WeeklyProgress'
+        type: array
+    type: object
+  handlers.loginRequest:
+    properties:
+      email:
+        type: string
+      identifier:
+        type: string
+      password:
+        type: string
+    required:
+    - password
+    type: object
+  handlers.nearbyResponse:
+    properties:
+      count:
+        type: integer
+      locations:
+        items:
+          $ref: '#/definitions/models.Location'
+        type: array
+    type: object
+  handlers.preferencesRequest:
+    properties:
+      distance_priority:
+        type: string
+      good_item_action:
+        type: string
+      main_goal:
+        type: string
+      priority_factor:
+        type: string
+      usual_behavior:
+        type: string
+    required:
+    - distance_priority
+    - good_item_action
+    - main_goal
+    - priority_factor
+    - usual_behavior
+    type: object
+  handlers.registerRequest:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      password:
+        minLength: 8
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    - username
+    type: object
+  handlers.scanRequest:
+    properties:
+      description:
+        type: string
+      image:
+        type: string
+      image_base64:
+        type: string
+      image_url:
+        type: string
+      item_condition:
+        type: string
+      item_name:
+        type: string
+      lat:
+        type: number
+      lng:
+        type: number
+      mime_type:
+        type: string
+      radius:
+        type: number
+    type: object
+  handlers.scanResponse:
+    properties:
+      classification_source:
+        type: string
+      locations:
+        items:
+          $ref: '#/definitions/models.Location'
+        type: array
+      recommendation_reason:
+        type: string
+      recommended_category:
+        type: string
+      scan:
+        $ref: '#/definitions/models.Scan'
+    type: object
+  handlers.updateProfileRequest:
+    properties:
+      bio:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - full_name
+    - username
+    type: object
+  models.Activity:
+    properties:
+      co2_saved_kg:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: string
+      image_url:
+        type: string
+      item_name:
+        type: string
+      location_id:
+        type: integer
+      recommended_action:
+        type: string
+      status:
+        type: string
+      user_id:
+        type: string
+      waste_diverted_kg:
+        type: number
+    type: object
+  models.Location:
+    properties:
+      about:
+        type: string
+      address:
+        type: string
+      area:
+        type: string
+      category:
+        type: string
+      distance_km:
+        type: number
+      hours:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      is_open:
+        type: boolean
+      lat:
+        type: number
+      lng:
+        type: number
+      name:
+        type: string
+      rating:
+        type: number
+      reviews_count:
+        type: integer
+      tags:
+        items:
+          type: string
+        type: array
+    type: object
+  models.Notification:
+    properties:
+      category:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_read:
+        type: boolean
+      message:
+        type: string
+      title:
+        type: string
+      user_id:
+        type: string
+    type: object
+  models.SavedPlace:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      location:
+        $ref: '#/definitions/models.Location'
+      user_id:
+        type: string
+    type: object
+  models.Scan:
+    properties:
+      classification:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      image_url:
+        type: string
+      item_name:
+        type: string
+      recommended_action:
+        type: string
+    type: object
+  models.User:
+    properties:
+      bio:
+        type: string
+      circular_score:
+        type: integer
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      membership_tier:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    type: object
+  models.UserPreferences:
+    properties:
+      distance_priority:
+        type: string
+      good_item_action:
+        type: string
+      id:
+        type: string
+      main_goal:
+        type: string
+      priority_factor:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+      usual_behavior:
+        type: string
+    type: object
+  models.WeeklyProgress:
+    properties:
+      actions:
+        type: integer
+      date:
+        type: string
+      scans:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: REST API for circular economy locations, user accounts, and impact
+    tracking in Bandung.
+  title: CircleMaps API
+  version: "1.0"
+paths:
+  /api/v1/activities:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Activity'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List the authenticated user's activities
+      tags:
+      - Activities
+    post:
+      consumes:
+      - application/json
+      description: Records a drop-off or reuse action, atomically awards 10 circular
+        points, and estimates environmental impact for saved activities without measured
+        values.
+      parameters:
+      - description: Activity details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.createActivityRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers.createActivityResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Record a circular activity
+      tags:
+      - Activities
+  /api/v1/ai/chat:
+    post:
+      consumes:
+      - application/json
+      description: Builds user-specific context from preferences, impact statistics,
+        and nearby locations, then sends it to Gemini. Uses a personalized, grounded
+        response if Gemini is unavailable.
+      parameters:
+      - description: Message
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.aiChatRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.aiChatResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Chat with the CircleMaps assistant
+      tags:
+      - AI
+  /api/v1/ai/chat/history:
+    delete:
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete AI chat history
+      tags:
+      - AI
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.aiChatMessage'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get AI chat history
+      tags:
+      - AI
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates with an email address or username and returns a JWT
+        access token and profile.
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.authResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Log in
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a user account and returns a JWT access token.
+      parameters:
+      - description: Registration details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers.authResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new account
+      tags:
+      - Auth
+  /api/v1/impact:
+    get:
+      description: Returns points, scan and saved-item totals, CO2 savings, the last
+        seven days of activity, and the most frequent action.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.impactResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get the authenticated user's circular impact
+      tags:
+      - Impact
+  /api/v1/locations/{id}:
+    get:
+      parameters:
+      - description: Location ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Location'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a location by ID
+      tags:
+      - Locations
+  /api/v1/locations/nearby:
+    get:
+      description: Filters by radius using PostGIS geography distance and orders locations
+        by nearest first.
+      parameters:
+      - default: -6.9025
+        description: Latitude
+        in: query
+        name: lat
+        type: number
+      - default: 107.6188
+        description: Longitude
+        in: query
+        name: lng
+        type: number
+      - default: 12
+        description: Radius in kilometers
+        in: query
+        name: radius
+        type: number
+      - description: Location category
+        enum:
+        - All
+        - Donate
+        - Repair
+        - Recycle
+        - Sell
+        in: query
+        name: category
+        type: string
+      - description: Item type or location tag
+        in: query
+        name: item_type
+        type: string
+      - description: Only locations marked as open
+        in: query
+        name: open_now
+        type: boolean
+      - description: Text search
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.nearbyResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Search nearby circular economy locations
+      tags:
+      - Locations
+  /api/v1/notifications:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Notification'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List notifications
+      tags:
+      - Notifications
+  /api/v1/notifications/read-all:
+    patch:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: integer
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Mark all notifications as read
+      tags:
+      - Notifications
+  /api/v1/preferences:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Five onboarding answers
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.preferencesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.UserPreferences'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Save onboarding questionnaire answers
+      tags:
+      - Profile
+  /api/v1/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get the authenticated user's profile
+      tags:
+      - Profile
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Profile fields
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.updateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update the authenticated user's profile
+      tags:
+      - Profile
+  /api/v1/saved-places:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.SavedPlace'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List saved locations
+      tags:
+      - Saved Places
+  /api/v1/saved-places/{locationId}:
+    delete:
+      parameters:
+      - description: Location ID
+        in: path
+        name: locationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Saved location removed
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Remove a saved location
+      tags:
+      - Saved Places
+    post:
+      parameters:
+      - description: Location ID
+        in: path
+        name: locationId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SavedPlace'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Save a location
+      tags:
+      - Saved Places
+  /api/v1/scan:
+    post:
+      consumes:
+      - application/json
+      description: Accepts JSON with an image data URL/image/image_base64, or multipart
+        form data with an image file, item_condition, and description. Gemini calls
+        have a 30-second per-attempt timeout and one retry. If Gemini fails, the handler
+        uses a description-based recommendation when the condition is sufficiently
+        clear.
+      parameters:
+      - description: JSON item name, condition description, and optional image data
+          URL or base64 image
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.scanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.scanResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "502":
+          description: Bad Gateway
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Classify an item and suggest circular actions
+      tags:
+      - Scan
+securityDefinitions:
+  BearerAuth:
+    description: 'Enter a token using the Bearer scheme, for example: Bearer eyJhbGciOi...'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

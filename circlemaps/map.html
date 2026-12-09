@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maps & Circular Hubs - CircleMaps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="frontend/js/api.js"></script>
+    <!-- Leaflet.js CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#1F452C',
+                            primary: '#275338',
+                            medium: '#3D694B',
+                            soft: '#EDF5EE',
+                            bg: '#F7F9F6',
+                            yellow: '#F5DC8C',
+                            yellowSoft: '#F8E39E',
+                            brown: '#423105',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Marker Pin Styling */
+        .custom-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            border: 2.5px solid #ffffff;
+            transition: transform 0.2s ease;
+        }
+
+        .custom-pin:hover {
+            transform: scale(1.12);
+        }
+
+        /* Custom Scrollbar for Sidebar */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+
+<body class="bg-brand-bg font-sans text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navbar -->
+    <header class="h-16 bg-white border-b border-slate-100 shrink-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-full flex flex-nowrap items-center justify-between gap-2">
+            <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+                <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+                    <i data-lucide="recycle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-bold text-brand-dark tracking-tight block leading-none">CircleMaps</span>
+                    <span class="hidden lg:block text-[10px] text-brand-medium font-medium">Every Item Has a Next Destination</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+                <a href="home.html"
+                    class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>Home</span>
+                </a>
+                <a href="map.html"
+                    class="px-2 lg:px-3 py-1.5 rounded-xl bg-white text-brand-primary font-semibold text-xs shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                    <span>Map</span>
+                </a>
+                <a href="scan.html"
+                    class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                    <span>Scan Item</span>
+                </a>
+                <a href="history.html"
+                    class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span>History</span>
+                </a>
+            </nav>
+
+            <div class="flex shrink-0 items-center gap-2">
+                <a href="notifications.html"
+                    class="relative w-9 h-9 rounded-xl bg-brand-bg hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center border border-slate-200/70 transition">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                </a>
+                <a href="profile.html"
+                    class="flex shrink-0 items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl hover:bg-slate-100 transition whitespace-nowrap">
+                    <div id="header-avatar"
+                        class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">U</div>
+                    <span id="header-username" class="hidden sm:block text-xs font-semibold text-slate-700 whitespace-nowrap">User</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Split-Screen Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+        <!-- LEFT SIDEBAR (List / Detail / Navigation Modes) -->
+        <aside
+            class="w-full lg:w-[430px] xl:w-[460px] bg-white border-r border-slate-200/80 flex flex-col h-[52vh] lg:h-full z-20 shrink-0 shadow-lg lg:shadow-none">
+
+            <!-- MODE 1: PLACES EXPLORER LIST -->
+            <div id="sidebar-list-mode" class="flex flex-col h-full">
+                <!-- Header & Search Controls -->
+                <div class="p-5 border-b border-slate-100 space-y-3.5 shrink-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h1 class="text-xl font-extrabold text-slate-900">Maps</h1>
+                            <p class="text-xs text-slate-500 mt-0.5">Find the nearest place to donate, repair, recycle,
+                                or give a new life to your items.</p>
+                        </div>
+                        <button onclick="openFilterModal()"
+                            class="px-3.5 py-2 rounded-xl border border-slate-200 hover:border-brand-primary/40 hover:bg-brand-soft text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-brand-primary"></i>
+                            <span>Filter</span>
+                        </button>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <i data-lucide="search"
+                            class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="search-input" type="text" oninput="applyFilters()"
+                            placeholder="Search places, categories, or areas..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-brand-bg border border-slate-200/80 text-xs focus:outline-none focus:bg-white focus:border-brand-primary transition" />
+                    </div>
+
+                    <!-- Category Pills -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="category-pills">
+                        <button onclick="selectCategory('All', this)"
+                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown transition cursor-pointer shrink-0">
+                            All
+                        </button>
+                        <button onclick="selectCategory('Donate', this)"
+                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 transition cursor-pointer shrink-0">
+                            <i data-lucide="heart" class="w-3 h-3"></i>
+                            <span>Donate</span>
+                        </button>
+                        <button onclick="selectCategory('Repair', this)"
+                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 transition cursor-pointer shrink-0">
+                            <i data-lucide="wrench" class="w-3 h-3"></i>
+                            <span>Repair</span>
+                        </button>
+                        <button onclick="selectCategory('Recycle', this)"
+                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 transition cursor-pointer shrink-0">
+                            <i data-lucide="recycle" class="w-3 h-3"></i>
+                            <span>Recycle</span>
+                        </button>
+                        <button onclick="selectCategory('Sell', this)"
+                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 transition cursor-pointer shrink-0">
+                            <i data-lucide="tag" class="w-3 h-3"></i>
+                            <span>Sell</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List Subheader -->
+                <div
+                    class="px-5 py-3 bg-brand-bg/60 border-b border-slate-100 flex items-center justify-between shrink-0">
+                    <span class="text-xs font-bold text-slate-800">Places Near You (<span
+                            id="places-count">8</span>)</span>
+                    <span class="text-[11px] font-medium text-slate-500">Radius: <strong id="radius-label"
+                            class="text-brand-primary">12 km</strong></span>
+                </div>
+                <p id="location-status" class="hidden px-5 py-2 text-[11px] text-slate-500" role="status"></p>
+
+                <!-- Scrollable Cards Container -->
+                <div id="places-list" class="flex-1 overflow-y-auto sidebar-scroll p-4 space-y-3">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- MODE 2: PLACE DETAIL VIEW -->
+            <div id="sidebar-detail-mode" class="hidden flex-col h-full overflow-y-auto sidebar-scroll">
+                <!-- Cover Header -->
+                <div class="relative h-48 bg-brand-dark shrink-0">
+                    <img id="detail-cover" src="" alt="Location Cover" class="w-full h-full object-cover opacity-90" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25"></div>
+
+                    <button onclick="backToList()"
+                        class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-800 flex items-center justify-center shadow-md cursor-pointer transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="absolute top-4 right-4 flex items-center gap-2">
+                        <button onclick="toggleBookmark(this)"
+                            class="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-amber-500 flex items-center justify-center shadow-md cursor-pointer transition">
+                            <i data-lucide="heart" class="w-4 h-4 fill-amber-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Detail Body -->
+                <div class="p-5 space-y-5 flex-1">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h2 id="detail-name" class="text-xl font-extrabold text-slate-900 leading-snug">Place Name
+                            </h2>
+                            <span id="detail-status"
+                                class="px-2.5 py-1 rounded-full bg-brand-yellowSoft text-brand-brown text-[11px] font-bold shrink-0">Open
+                                Now</span>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-slate-500 mt-1.5">
+                            <div class="flex items-center gap-1">
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
+                                <span id="detail-rating" class="font-bold text-slate-800">4.9</span>
+                                <span id="detail-reviews">(122 reviews)</span>
+                            </div>
+                            <span id="detail-hours" class="font-medium text-slate-600">08:00 - 17:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Address Box -->
+                    <div
+                        class="p-3.5 rounded-2xl bg-brand-bg border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-brand-primary shrink-0 mt-0.5"></i>
+                            <div class="min-w-0">
+                                <p id="detail-address" class="text-xs font-semibold text-slate-800 leading-relaxed">
+                                    Address</p>
+                                <p id="detail-distance" class="text-[11px] text-slate-500 mt-0.5">1.2 km from your
+                                    location</p>
+                            </div>
+                        </div>
+                        <button onclick="focusCurrentPlaceOnMap()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-primary text-[11px] font-bold text-slate-700 shrink-0 cursor-pointer transition">
+                            View on Map
+                        </button>
+                    </div>
+
+                    <!-- Accepts Category -->
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 mb-2">Accepts</h3>
+                        <div id="detail-category-badge"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-soft text-brand-primary text-xs font-bold">
+                            Donate
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 mb-1.5">About</h3>
+                        <p id="detail-about" class="text-xs text-slate-600 leading-relaxed">
+                            Description goes here.
+                        </p>
+                    </div>
+
+                    <!-- Accepted Items Tags -->
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 mb-2">Accepted Items</h3>
+                        <div id="detail-tags" class="flex flex-wrap gap-1.5">
+                            <!-- Tags -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sticky Bottom CTA -->
+                <div class="p-4 bg-white border-t border-slate-100 shrink-0">
+                    <button onclick="startNavigation()"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-brand-medium hover:bg-brand-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer transition">
+                        <i data-lucide="navigation" class="w-4 h-4"></i>
+                        <span>Start Navigation</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODE 3: ACTIVE ROUTE NAVIGATION VIEW -->
+            <div id="sidebar-nav-mode" class="hidden flex-col h-full justify-between">
+                <div class="p-5 space-y-5 overflow-y-auto sidebar-scroll">
+                    <!-- Turn-by-Turn Green Direction Card -->
+                    <div
+                        class="bg-brand-primary text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="corner-up-left" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p id="nav-instruction" class="text-sm font-bold leading-snug">Head west toward
+                                    destination</p>
+                                <p id="nav-step-dist" class="text-xs text-brand-soft/80 mt-0.5">Follow highlighted route
+                                    on map</p>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- Route Origin -> Destination Summary -->
+                    <div class="bg-brand-bg rounded-2xl p-4 border border-slate-200/80 space-y-3">
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-blue-100 shrink-0"></span>
+                        <span id="nav-origin-name" class="font-semibold text-slate-700">Your Current Location</span>
+                        </div>
+                        <div class="border-l-2 border-dashed border-slate-300 h-4 ml-1"></div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-red-500 shrink-0 -ml-0.5"></i>
+                            <span id="nav-dest-name" class="font-bold text-slate-900">Destination Hub</span>
+                        </div>
+                    </div>
+
+                    <!-- Travel Metrics -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-primary">Fastest
+                                Route</span>
+                            <span
+                                class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary text-[11px] font-bold">Saves
+                                CO₂</span>
+                        </div>
+                        <div class="flex items-baseline gap-3">
+                            <span id="nav-eta" class="text-2xl font-extrabold text-slate-900">12 min</span>
+                            <span id="nav-total-dist" class="text-xs font-semibold text-slate-500">(3.4 km)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Light traffic • Optimal circular drop-off route</p>
+
+                        <!-- Progress Stepper -->
+                        <div class="grid grid-cols-4 gap-1 mt-5 pt-4 border-t border-slate-100 text-center">
+                            <div>
+                                <span class="w-3 h-3 rounded-full bg-brand-primary inline-block"></span>
+                                <p class="text-[10px] font-bold text-brand-dark mt-1">Start</p>
+                            </div>
+                            <div>
+                                <span class="w-3 h-3 rounded-full bg-brand-medium inline-block"></span>
+                                <p class="text-[10px] text-slate-500 mt-1">Main Rd</p>
+                            </div>
+                            <div>
+                                <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                                <p class="text-[10px] text-slate-400 mt-1">Turn</p>
+                            </div>
+                            <div>
+                                <span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+                                <p class="text-[10px] text-slate-400 mt-1">Arrive</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Navigation Actions -->
+                <div class="p-4 bg-white border-t border-slate-100 flex flex-col gap-2 shrink-0">
+                    <button id="simulate-arrival-button" onclick="simulateArrival()"
+                        class="hidden w-full py-2.5 px-4 rounded-xl bg-brand-yellowSoft hover:bg-brand-yellow text-brand-brown font-bold text-xs cursor-pointer transition">
+                        Simulasikan Tiba (Mode Demo)
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <button onclick="exitNavigation()"
+                            class="px-4 py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                            <span>Exit</span>
+                        </button>
+                        <button id="complete-dropoff-button" onclick="completeDropoff()" disabled
+                            class="flex-1 py-3 px-4 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span id="complete-dropoff-label">Confirm Arrival</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- RIGHT MAP CANVAS -->
+        <main class="flex-1 relative h-full">
+            <div id="map" class="w-full h-full z-10"></div>
+
+            <!-- Floating Map Control: Recenter User -->
+            <button onclick="recenterMap()" title="Center on My Location"
+                class="absolute bottom-6 right-5 z-20 w-11 h-11 rounded-2xl bg-white hover:bg-brand-soft text-brand-primary shadow-lg border border-slate-200/80 flex items-center justify-center cursor-pointer transition">
+                <i data-lucide="locate-fixed" class="w-5 h-5"></i>
+            </button>
+        </main>
+
+    </div>
+
+    <!-- FILTER PLACES MODAL -->
+    <div id="filter-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Filter Places</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Find the right destination for a greener tomorrow</p>
+                </div>
+                <button onclick="closeFilterModal()"
+                    class="w-8 h-8 rounded-full bg-brand-yellowSoft text-brand-brown flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Category -->
+            <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Category</label>
+                <div class="flex flex-wrap gap-2" id="modal-cat-group">
+                    <button type="button" onclick="setModalCat('All', this)"
+                        class="m-cat px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown cursor-pointer">All</button>
+                    <button type="button" onclick="setModalCat('Donate', this)"
+                        class="m-cat px-3.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Donate</button>
+                    <button type="button" onclick="setModalCat('Repair', this)"
+                        class="m-cat px-3.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Repair</button>
+                    <button type="button" onclick="setModalCat('Recycle', this)"
+                        class="m-cat px-3.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Recycle</button>
+                    <button type="button" onclick="setModalCat('Sell', this)"
+                        class="m-cat px-3.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Sell</button>
+                </div>
+            </div>
+
+            <!-- Modal Item Type -->
+            <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Item Type</label>
+                <div class="flex flex-wrap gap-2" id="modal-item-group">
+                    <button type="button" onclick="setModalItem('All', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown cursor-pointer">All</button>
+                    <button type="button" onclick="setModalItem('Clothes', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Clothes</button>
+                    <button type="button" onclick="setModalItem('Electronics', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Electronics</button>
+                    <button type="button" onclick="setModalItem('Books', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Books</button>
+                    <button type="button" onclick="setModalItem('Plastic', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Plastic</button>
+                    <button type="button" onclick="setModalItem('Furniture', this)"
+                        class="m-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Furniture</button>
+                </div>
+            </div>
+
+            <!-- Distance Slider -->
+            <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                    <span class="font-bold text-slate-800">Distance Radius</span>
+                    <span id="modal-dist-val" class="font-bold text-brand-primary">12 km</span>
+                </div>
+                <input id="distance-slider" type="range" min="1" max="20" value="12"
+                    oninput="document.getElementById('modal-dist-val').textContent = this.value + ' km'"
+                    class="w-full accent-brand-primary cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <span>1 km</span>
+                    <span>20 km</span>
+                </div>
+            </div>
+
+            <!-- Open Now Toggle -->
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-bold text-slate-800">Open Now</span>
+                <input id="open-now-toggle" type="checkbox" checked
+                    class="w-4 h-4 accent-brand-primary rounded cursor-pointer" />
+            </div>
+
+            <button onclick="applyModalFilters()"
+                class="w-full py-3 rounded-2xl bg-brand-yellowSoft hover:bg-brand-yellow text-brand-brown font-bold text-sm transition cursor-pointer">
+                Apply Filter
+            </button>
+        </div>
+    </div>
+
+    <!-- CELEBRATION DIALOG MODAL ("Great Job!") -->
+    <div id="celebration-modal"
+        class="hidden fixed inset-0 z-50 bg-brand-dark/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 relative overflow-hidden">
+            <div class="w-28 h-28 rounded-full bg-brand-yellow/40 absolute -top-8 -right-8 pointer-events-none"></div>
+            <div class="w-28 h-28 rounded-full bg-brand-soft absolute -bottom-8 -left-8 pointer-events-none"></div>
+
+            <div
+                class="w-20 h-20 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center mx-auto mb-4 relative z-10">
+                <i data-lucide="globe-2" class="w-11 h-11"></i>
+            </div>
+
+            <h3 class="text-2xl font-extrabold text-brand-dark relative z-10">Great Job!</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed relative z-10">
+                You just made a positive impact for the environment!
+            </p>
+
+            <!-- Impact Gained Metrics -->
+            <div class="grid grid-cols-3 gap-2 my-5 p-3 rounded-2xl bg-brand-bg border border-slate-100 relative z-10">
+                <div>
+                    <p id="celebration-points" class="text-xs font-extrabold text-slate-900">+10 pts</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Points Earned</p>
+                </div>
+                <div class="border-x border-slate-200">
+                    <p id="celebration-waste" class="text-xs font-extrabold text-brand-primary">~1.0 kg</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Waste Diverted</p>
+                </div>
+                <div>
+                    <p id="celebration-co2" class="text-xs font-extrabold text-brand-primary">~0.8 kg</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">CO₂ Reduced</p>
+                </div>
+            </div>
+
+            <div
+                class="p-3 rounded-xl bg-brand-soft/80 text-[11px] text-brand-dark font-medium leading-relaxed mb-5 relative z-10">
+                Your contribution creates a cleaner, greener, and healthier tomorrow. Thank you for choosing to give
+                your item a second life!
+            </div>
+
+            <button onclick="closeCelebration()"
+                class="w-full py-3 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm shadow-md cursor-pointer transition relative z-10">
+                Awesome!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Initial map view only; navigation requires a confirmed browser location.
+        const defaultMapCoords = [-6.9025, 107.6188];
+        let userCoords = [...defaultMapCoords];
+        let hasAccurateUserLocation = false;
+        let userMarker = null;
+        let locationRequest = null;
+
+        // Real Bandung Circular Locations Dataset
+        const demoPlacesData = [
+            {
+                id: 1,
+                name: "Rumah Amal Salman",
+                category: "Donate",
+                distance: 1.2,
+                area: "Lb. Siliwangi",
+                address: "Jl. Gelap Nyawang No. 4, Lb. Siliwangi, Bandung",
+                hours: "08:00 - 17:00",
+                isOpen: true,
+                rating: 4.9,
+                reviews: 122,
+                coords: [-6.8936, 107.6111],
+                tags: ["Prayer Items", "Books", "Clothes"],
+                about: "Rumah Amal Salman is a charitable organization that supports communities through social and humanitarian programs. Users can donate useful items to help people in need.",
+                image: "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                name: "OtoXpert Bandung Peta",
+                category: "Repair",
+                distance: 3.6,
+                area: "Astanaanyar",
+                address: "Jl. Peta No. 42, Kec. Astanaanyar, Bandung",
+                hours: "08:00 - 18:00",
+                isOpen: true,
+                rating: 4.9,
+                reviews: 689,
+                coords: [-6.9325, 107.5968],
+                tags: ["Car Service", "Electronics", "Brakes"],
+                about: "OtoXpert is a certified repair and maintenance center offering component refurbishment, diagnostics, and sustainable vehicle care.",
+                image: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                name: "BABE BArang BEkas",
+                category: "Sell",
+                distance: 5.4,
+                area: "Cihapit",
+                address: "Jl. L.L.R.E. Martadinata No. 111, Cihapit, Bandung",
+                hours: "09:00 - 21:00",
+                isOpen: true,
+                rating: 3.9,
+                reviews: 1221,
+                coords: [-6.9082, 107.6254],
+                tags: ["Furniture", "Household", "Clothes"],
+                about: "BABE is a well-known secondhand store in Bandung where people can buy and sell pre-owned goods, giving used items a second chance to be reused.",
+                image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                name: "GreenTech Recycling Center",
+                category: "Repair",
+                distance: 6.2,
+                area: "Andir",
+                address: "Jl. Kebon Jati No. 88, Kec. Andir, Bandung",
+                hours: "09:00 - 17:00",
+                isOpen: true,
+                rating: 5.0,
+                reviews: 94,
+                coords: [-6.9148, 107.5855],
+                tags: ["Electronics", "Gadgets", "Appliances"],
+                about: "Dedicated electronics repair and component recovery hub helping citizens extend the lifespan of laptops, smartphones, and home appliances.",
+                image: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                name: "Bandung Pasar Loak",
+                category: "Sell",
+                distance: 8.0,
+                area: "Astanaanyar",
+                address: "Jl. Astana Anyar No. 140, Bandung",
+                hours: "08:00 - 18:00",
+                isOpen: true,
+                rating: 4.3,
+                reviews: 412,
+                coords: [-6.9246, 107.6015],
+                tags: ["Furniture", "Electronics", "Household"],
+                about: "Community thrift and secondhand marketplace connecting sellers and buyers for vintage goods, spare parts, and household items.",
+                image: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                name: "Bank Sampah Resik",
+                category: "Recycle",
+                distance: 9.0,
+                area: "Kiaracondong",
+                address: "Jl. Babakan Sari No. 64, Kec. Kiaracondong, Bandung",
+                hours: "09:00 - 16:00",
+                isOpen: true,
+                rating: 5.0,
+                reviews: 48,
+                coords: [-6.9242, 107.6465],
+                tags: ["Plastic", "Glass", "Metal"],
+                about: "Bank Sampah Resik is a community recycling center where residents can sort and drop off recyclable waste for proper processing and material recovery.",
+                image: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7,
+                name: "Bank Sampah Induk Kota Bandung",
+                category: "Recycle",
+                distance: 10.0,
+                area: "Babakan Sari",
+                address: "Jl. Babakan Sari I No. 64, Kiaracondong, Bandung",
+                hours: "08:00 - 17:00",
+                isOpen: true,
+                rating: 4.5,
+                reviews: 185,
+                coords: [-6.9278, 107.6512],
+                tags: ["Plastic", "Paper", "Electronics"],
+                about: "Main municipal waste bank in Bandung facilitating sorted waste collection, e-waste drop-off, and circular economy education.",
+                image: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 8,
+                name: "Sedekah Barang Bandung",
+                category: "Donate",
+                distance: 10.2,
+                area: "Cisaranten",
+                address: "Jl. Cisaranten Kulon No. 29, Arcamanik, Bandung",
+                hours: "08:30 - 17:00",
+                isOpen: true,
+                rating: 4.2,
+                reviews: 76,
+                coords: [-6.9295, 107.6742],
+                tags: ["Clothes", "Books", "Furniture"],
+                about: "Social donation hub collecting wearable clothes, children's books, and usable home goods to distribute to underprivileged families.",
+                image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+        let placesData = demoPlacesData;
+
+        // State
+        let selectedCategory = 'All';
+        let selectedItemType = 'All';
+        let maxRadiusKm = 12;
+        let onlyOpenNow = true;
+        let activePlace = null;
+        let filterRequestError = '';
+        let markersLayer = L.layerGroup();
+        let routeLayer = null;
+        let radiusCircle = null;
+        const ARRIVAL_RADIUS_METERS = 50;
+        let navigationWatchId = null;
+        let hasArrivedAtDestination = false;
+        let simulationInProgress = false;
+        let completingDropoff = false;
+
+        // Initialize Leaflet Map
+        const map = L.map('map', { zoomControl: false }).setView(defaultMapCoords, 13);
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        markersLayer.addTo(map);
+
+        // User Blue Dot Marker
+        const userIcon = L.divIcon({
+            className: '',
+            html: `<div class="w-5 h-5 rounded-full bg-blue-600 border-2 border-white shadow-md ring-4 ring-blue-500/30"></div>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+        });
+
+        function updateUserMarker() {
+            if (userMarker) {
+                userMarker.setLatLng(userCoords);
+                return;
+            }
+            userMarker = L.marker(userCoords, { icon: userIcon })
+                .addTo(map)
+                .bindPopup('<b>Your Current Location</b>');
+        }
+
+        function updateRadiusCircle() {
+            if (radiusCircle) map.removeLayer(radiusCircle);
+            radiusCircle = null;
+            if (!hasAccurateUserLocation) return;
+            radiusCircle = L.circle(userCoords, {
+                radius: maxRadiusKm * 1000,
+                color: '#3D694B',
+                weight: 1.5,
+                fillColor: '#3D694B',
+                fillOpacity: 0.06
+            }).addTo(map);
+        }
+
+        function setLocationStatus(message, isError) {
+            const status = document.getElementById('location-status');
+            status.textContent = message;
+            status.classList.toggle('hidden', !message);
+            status.classList.toggle('text-red-700', Boolean(isError));
+            status.classList.toggle('text-slate-500', !isError);
+        }
+
+        function locationErrorMessage(error) {
+            if (!window.isSecureContext) {
+                return 'Location access requires HTTPS or localhost. Open this page through a local web server.';
+            }
+            if (!navigator.geolocation) {
+                return 'This browser does not support location access.';
+            }
+            if (error && error.code === 1) {
+                return 'Location access was denied. Allow location for this site in your browser settings.';
+            }
+            if (error && error.code === 2) {
+                return 'Your location is unavailable. Check your device location settings and try again.';
+            }
+            if (error && error.code === 3) {
+                return 'Location request timed out. Try again.';
+            }
+            return 'Could not get your location. Check browser permissions and try again.';
+        }
+
+        function requestUserLocation() {
+            if (locationRequest) return locationRequest;
+            if (!window.isSecureContext || !navigator.geolocation) {
+                const error = new Error(locationErrorMessage());
+                setLocationStatus(`${error.message} Showing sample places around Central Bandung until location is allowed.`, true);
+                return Promise.reject(error);
+            }
+
+            setLocationStatus('Requesting access to your location...', false);
+            locationRequest = new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 10000
+                });
+            }).then(position => {
+                userCoords = [position.coords.latitude, position.coords.longitude];
+                hasAccurateUserLocation = true;
+                updateUserMarker();
+                updateRadiusCircle();
+                setLocationStatus('', false);
+                map.flyTo(userCoords, 13, { duration: 0.8 });
+                applyFilters();
+                locationRequest = null;
+                return userCoords;
+            }, error => {
+                const message = locationErrorMessage(error);
+                setLocationStatus(`${message} Showing sample places around Central Bandung until location is allowed.`, true);
+                locationRequest = null;
+                throw new Error(message);
+            });
+            return locationRequest;
+        }
+
+        function distanceBetweenKm(from, to) {
+            const toRadians = degrees => degrees * Math.PI / 180;
+            const latitudeDelta = toRadians(to[0] - from[0]);
+            const longitudeDelta = toRadians(to[1] - from[1]);
+            const latitude1 = toRadians(from[0]);
+            const latitude2 = toRadians(to[0]);
+            const value = Math.sin(latitudeDelta / 2) ** 2
+                + Math.cos(latitude1) * Math.cos(latitude2) * Math.sin(longitudeDelta / 2) ** 2;
+            return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+        }
+
+        function getCategoryPinColor(cat) {
+            if (cat === 'Sell') return '#EAB308'; // Warm yellow
+            if (cat === 'Repair') return '#3D694B'; // Medium green
+            return '#275338'; // Primary dark green
+        }
+
+        function escapeMapHTML(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function safePlaceImage(url) {
+            return /^https?:\/\//i.test(url || '')
+                ? url
+                : 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80';
+        }
+
+        function fromAPIPlace(place) {
+            return {
+                id: place.id,
+                name: place.name,
+                category: place.category,
+                distance: Number(place.distance_km || 0),
+                area: place.area || '',
+                address: place.address || '',
+                hours: place.hours || 'Hours unavailable',
+                isOpen: Boolean(place.is_open),
+                rating: Number(place.rating || 0).toFixed(1),
+                reviews: Number(place.reviews_count || 0),
+                coords: [Number(place.lat), Number(place.lng)],
+                tags: Array.isArray(place.tags) ? place.tags : [],
+                about: place.about || '',
+                image: safePlaceImage(place.image_url)
+            };
+        }
+
+        function renderPlaces(list) {
+            const container = document.getElementById('places-list');
+            document.getElementById('places-count').textContent = list.length;
+            markersLayer.clearLayers();
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="text-sm font-bold text-slate-700">${filterRequestError ? 'Locations could not be loaded' : 'No circular places found'}</p>
+            <p class="text-xs text-slate-500 mt-1">${escapeMapHTML(filterRequestError || 'Try increasing your distance radius or resetting filters.')}</p>
+          </div>`;
+                return;
+            }
+
+            list.forEach(place => {
+                // Add Marker to Map
+                const pinColor = getCategoryPinColor(place.category);
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div class="custom-pin w-9 h-9 text-white text-xs font-bold" style="background-color: ${pinColor}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 36]
+                });
+
+                const marker = L.marker(place.coords, { icon }).addTo(markersLayer);
+                marker.on('click', () => openPlaceDetail(place.id));
+
+                // Render Card in Sidebar
+                const badgeStyle = place.category === 'Sell'
+                    ? 'bg-brand-yellowSoft text-brand-brown'
+                    : 'bg-brand-soft text-brand-primary';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200/75 hover:border-brand-primary/40 shadow-2xs hover:shadow-sm transition cursor-pointer flex gap-3.5 items-start';
+                card.onclick = () => openPlaceDetail(place.id);
+                card.innerHTML = `
+          <div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-slate-100">
+            <img src="${escapeMapHTML(safePlaceImage(place.image))}" alt="${escapeMapHTML(place.name)}" class="w-full h-full object-cover" />
+            <span class="absolute bottom-1 left-1 right-1 text-center py-0.5 rounded bg-black/70 text-white text-[9px] font-bold uppercase tracking-wider">
+              ${escapeMapHTML(place.category)}
+            </span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900 truncate">${escapeMapHTML(place.name)}</h3>
+              <div class="flex items-center gap-0.5 text-xs font-bold text-slate-700 shrink-0">
+                <span class="text-amber-400">★</span>
+                <span>${escapeMapHTML(place.rating)}</span>
+              </div>
+            </div>
+            <p class="text-[11px] font-semibold text-brand-medium mt-0.5">${escapeMapHTML(place.category)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">📍 ${Number(place.distance).toFixed(1)} km • ${escapeMapHTML(place.area)}</p>
+            <p class="text-[11px] text-emerald-700 font-medium mt-0.5">🕒 ${place.isOpen ? 'Open' : 'Closed'} • ${escapeMapHTML(place.hours)}</p>
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${place.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-brand-bg text-slate-600 text-[10px] font-medium">${escapeMapHTML(t)}</span>`).join('')}
+            </div>
+          </div>
+        `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterDemoPlaces() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            return demoPlacesData.map(place => ({
+                ...place,
+                distance: Number(distanceBetweenKm(userCoords, place.coords).toFixed(1))
+            })).filter(p => {
+                const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+                const matchItem = selectedItemType === 'All' || p.tags.some(t => t.toLowerCase().includes(selectedItemType.toLowerCase()));
+                const matchDist = p.distance <= maxRadiusKm;
+                const matchOpen = !onlyOpenNow || p.isOpen;
+                const matchQuery = p.name.toLowerCase().includes(query) || p.area.toLowerCase().includes(query) || p.tags.some(t => t.toLowerCase().includes(query));
+                return matchCat && matchItem && matchDist && matchOpen && matchQuery;
+            }).sort((a, b) => a.distance - b.distance);
+        }
+
+        let filterTimer;
+        let filterRequestId = 0;
+        function applyFilters() {
+            window.clearTimeout(filterTimer);
+            const requestId = ++filterRequestId;
+            filterTimer = window.setTimeout(async () => {
+                if (!hasAccurateUserLocation) {
+                    filterRequestError = '';
+                    placesData = filterDemoPlaces();
+                    renderPlaces(placesData);
+                    return;
+                }
+                const params = new URLSearchParams({
+                    lat: userCoords[0],
+                    lng: userCoords[1],
+                    radius: maxRadiusKm,
+                    category: selectedCategory === 'All' ? '' : selectedCategory,
+                    item_type: selectedItemType === 'All' ? '' : selectedItemType,
+                    open_now: String(onlyOpenNow),
+                    q: document.getElementById('search-input').value.trim()
+                });
+                try {
+                    const result = await CircleMapsAPI.request(`/locations/nearby?${params}`);
+                    if (requestId !== filterRequestId) return;
+                    filterRequestError = '';
+                    placesData = result.locations.map(fromAPIPlace).sort((a, b) => a.distance - b.distance);
+                } catch (error) {
+                    if (requestId !== filterRequestId) return;
+                    if (error instanceof TypeError) {
+                        filterRequestError = '';
+                        placesData = filterDemoPlaces();
+                    } else {
+                        filterRequestError = error.message || 'Please try again.';
+                        placesData = [];
+                    }
+                }
+                renderPlaces(placesData);
+            }, 200);
+        }
+
+        function selectCategory(cat, btn) {
+            selectedCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(p => {
+                p.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 transition cursor-pointer shrink-0';
+            });
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown flex items-center gap-1 transition cursor-pointer shrink-0';
+            applyFilters();
+        }
+
+        // Detail Mode Handlers
+        function openPlaceDetail(id) {
+            activePlace = placesData.find(p => p.id === id);
+            if (!activePlace) return;
+
+            document.getElementById('detail-cover').src = safePlaceImage(activePlace.image);
+            document.getElementById('detail-name').textContent = activePlace.name;
+            document.getElementById('detail-rating').textContent = activePlace.rating;
+            document.getElementById('detail-reviews').textContent = `(${activePlace.reviews} reviews)`;
+            document.getElementById('detail-hours').textContent = activePlace.hours;
+            document.getElementById('detail-address').textContent = activePlace.address;
+            if (hasAccurateUserLocation) {
+                activePlace.distance = Number(distanceBetweenKm(userCoords, activePlace.coords).toFixed(1));
+            }
+            document.getElementById('detail-distance').textContent = `${activePlace.distance} km from your location`;
+            document.getElementById('detail-category-badge').textContent = activePlace.category;
+            document.getElementById('detail-about').textContent = activePlace.about;
+            document.getElementById('detail-tags').innerHTML = activePlace.tags.map(t =>
+                `<span class="px-3 py-1 rounded-full bg-brand-bg border border-slate-200 text-xs font-medium text-slate-700">${escapeMapHTML(t)}</span>`
+            ).join('');
+
+            document.getElementById('sidebar-list-mode').classList.add('hidden');
+            document.getElementById('sidebar-nav-mode').classList.add('hidden');
+            document.getElementById('sidebar-detail-mode').classList.remove('hidden');
+            document.getElementById('sidebar-detail-mode').classList.add('flex');
+
+            map.flyTo(activePlace.coords, 15, { duration: 0.8 });
+        }
+
+        function backToList() {
+            document.getElementById('sidebar-detail-mode').classList.add('hidden');
+            document.getElementById('sidebar-detail-mode').classList.remove('flex');
+            document.getElementById('sidebar-list-mode').classList.remove('hidden');
+            recenterMap();
+        }
+
+        function focusCurrentPlaceOnMap() {
+            if (activePlace) map.flyTo(activePlace.coords, 16);
+        }
+
+        function formatNavigationDistance(distanceMeters) {
+            return distanceMeters < 1000
+                ? `${Math.round(distanceMeters)} m to destination`
+                : `${(distanceMeters / 1000).toFixed(1)} km to destination`;
+        }
+
+        function updateNavigationProgress(coords) {
+            if (!activePlace) return;
+            const distanceMeters = distanceBetweenKm(coords, activePlace.coords) * 1000;
+            document.getElementById('nav-step-dist').textContent = formatNavigationDistance(distanceMeters);
+
+            if (distanceMeters <= ARRIVAL_RADIUS_METERS) {
+                hasArrivedAtDestination = true;
+                document.getElementById('nav-instruction').textContent = 'You have arrived!';
+                document.getElementById('complete-dropoff-button').disabled = simulationInProgress;
+                document.getElementById('simulate-arrival-button').disabled = true;
+            } else if (!hasArrivedAtDestination) {
+                document.getElementById('complete-dropoff-button').disabled = true;
+            }
+        }
+
+        function stopNavigationLocationWatch() {
+            if (navigationWatchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(navigationWatchId);
+                navigationWatchId = null;
+            }
+        }
+
+        function startNavigationLocationWatch() {
+            stopNavigationLocationWatch();
+            if (!navigator.geolocation) return;
+
+            navigationWatchId = navigator.geolocation.watchPosition(position => {
+                if (simulationInProgress) return;
+                userCoords = [position.coords.latitude, position.coords.longitude];
+                updateUserMarker();
+                updateRadiusCircle();
+                updateNavigationProgress(userCoords);
+            }, error => {
+                console.warn('Unable to update live navigation location:', error);
+                if (!hasArrivedAtDestination) {
+                    document.getElementById('nav-step-dist').textContent =
+                        'Live location is unavailable; the distance may be outdated.';
+                }
+            }, {
+                enableHighAccuracy: true,
+                maximumAge: 3000,
+                timeout: 15000
+            });
+        }
+
+        // Active Route Navigation Mode
+        async function startNavigation() {
+            if (!activePlace) return;
+            try {
+                await requestUserLocation();
+            } catch (error) {
+                window.alert(error.message);
+                return;
+            }
+
+            document.getElementById('sidebar-detail-mode').classList.add('hidden');
+            document.getElementById('sidebar-detail-mode').classList.remove('flex');
+            document.getElementById('sidebar-nav-mode').classList.remove('hidden');
+            document.getElementById('sidebar-nav-mode').classList.add('flex');
+
+            hasArrivedAtDestination = false;
+            simulationInProgress = false;
+            completingDropoff = false;
+            document.getElementById('complete-dropoff-button').disabled = true;
+            document.getElementById('complete-dropoff-label').textContent = 'Confirm Arrival';
+            document.getElementById('simulate-arrival-button').disabled = false;
+            activePlace.distance = Number(distanceBetweenKm(userCoords, activePlace.coords).toFixed(1));
+            document.getElementById('nav-origin-name').textContent = 'Your Current Location';
+            document.getElementById('nav-dest-name').textContent = activePlace.name;
+            document.getElementById('nav-instruction').textContent = `Head toward ${activePlace.area}`;
+            document.getElementById('nav-total-dist').textContent = `(${activePlace.distance} km)`;
+            document.getElementById('nav-eta').textContent = `${Math.max(4, Math.round(activePlace.distance * 2.6))} min`;
+            updateNavigationProgress(userCoords);
+            startNavigationLocationWatch();
+
+            if (routeLayer) map.removeLayer(routeLayer);
+
+            try {
+                // Fetch real road geometry from OSRM
+                const url = `https://router.project-osrm.org/route/v1/driving/${userCoords[1]},${userCoords[0]};${activePlace.coords[1]},${activePlace.coords[0]}?overview=full&geometries=geojson`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Route service unavailable');
+                const data = await res.json();
+                if (data.routes && data.routes.length > 0) {
+                    const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                    routeLayer = L.polyline(coords, { color: '#2563EB', weight: 6, opacity: 0.88 }).addTo(map);
+                    activePlace.distance = Number((data.routes[0].distance / 1000).toFixed(1));
+                    document.getElementById('nav-total-dist').textContent = `(${activePlace.distance} km)`;
+                    document.getElementById('nav-eta').textContent = `${Math.max(1, Math.round(data.routes[0].duration / 60))} min`;
+                    map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
+                    return;
+                }
+            } catch (e) {
+                // Fallback direct polyline if offline
+            }
+
+            routeLayer = L.polyline([userCoords, activePlace.coords], { color: '#2563EB', weight: 6, dashArray: '8, 8' }).addTo(map);
+            map.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
+        }
+
+        async function simulateArrival() {
+            if (!CircleMapsAPI.ENABLE_DEMO_SIMULATION || !activePlace || simulationInProgress || hasArrivedAtDestination) {
+                return;
+            }
+
+            stopNavigationLocationWatch();
+            simulationInProgress = true;
+            const button = document.getElementById('simulate-arrival-button');
+            button.disabled = true;
+            const start = [...userCoords];
+            const destination = [...activePlace.coords];
+            const duration = 1800;
+
+            await new Promise(resolve => {
+                let startedAt = null;
+                function animate(timestamp) {
+                    if (startedAt === null) startedAt = timestamp;
+                    const progress = Math.min((timestamp - startedAt) / duration, 1);
+                    const easedProgress = 1 - Math.pow(1 - progress, 3);
+                    userCoords = [
+                        start[0] + (destination[0] - start[0]) * easedProgress,
+                        start[1] + (destination[1] - start[1]) * easedProgress
+                    ];
+                    updateUserMarker();
+                    updateNavigationProgress(userCoords);
+                    if (progress < 1) {
+                        window.requestAnimationFrame(animate);
+                    } else {
+                        resolve();
+                    }
+                }
+                window.requestAnimationFrame(animate);
+            });
+
+            simulationInProgress = false;
+            updateRadiusCircle();
+            updateNavigationProgress(userCoords);
+            map.panTo(userCoords, { animate: true, duration: 0.5 });
+        }
+
+        function exitNavigation() {
+            if (simulationInProgress || completingDropoff) return;
+            stopNavigationLocationWatch();
+            hasArrivedAtDestination = false;
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+                routeLayer = null;
+            }
+            document.getElementById('sidebar-nav-mode').classList.add('hidden');
+            document.getElementById('sidebar-nav-mode').classList.remove('flex');
+            document.getElementById('sidebar-detail-mode').classList.remove('hidden');
+            document.getElementById('sidebar-detail-mode').classList.add('flex');
+        }
+
+        async function completeDropoff() {
+            if (!activePlace || !hasArrivedAtDestination || completingDropoff) return;
+            const itemName = window.prompt('What item did you drop off?');
+            if (!itemName || !itemName.trim()) return;
+            completingDropoff = true;
+            const button = document.getElementById('complete-dropoff-button');
+            button.disabled = true;
+            try {
+                const result = await CircleMapsAPI.request('/activities', {
+                    method: 'POST',
+                    body: {
+                        location_id: activePlace.id,
+                        item_name: itemName.trim(),
+                        recommended_action: activePlace.category,
+                        status: 'Completed'
+                    }
+                });
+                stopNavigationLocationWatch();
+                document.getElementById('celebration-points').textContent = `+${result.points_awarded} pts`;
+                document.getElementById('celebration-waste').textContent =
+                    `~${Number(result.activity.waste_diverted_kg || 0).toFixed(1)} kg`;
+                document.getElementById('celebration-co2').textContent =
+                    `~${Number(result.activity.co2_saved_kg || 0).toFixed(1)} kg`;
+                document.getElementById('celebration-modal').classList.remove('hidden');
+            } catch (error) {
+                completingDropoff = false;
+                button.disabled = false;
+                if (!CircleMapsAPI.isAuthRedirectError(error)) {
+                    alert(error.message || 'The drop-off could not be recorded.');
+                }
+            }
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration-modal').classList.add('hidden');
+            stopNavigationLocationWatch();
+            hasArrivedAtDestination = false;
+            completingDropoff = false;
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+                routeLayer = null;
+            }
+            document.getElementById('sidebar-nav-mode').classList.add('hidden');
+            document.getElementById('sidebar-nav-mode').classList.remove('flex');
+            document.getElementById('sidebar-list-mode').classList.remove('hidden');
+            recenterMap();
+        }
+
+        async function recenterMap() {
+            try {
+                await requestUserLocation();
+            } catch (error) {
+                console.warn('Unable to recenter on current location:', error);
+            }
+        }
+
+        // Filter Modal Controls
+        function openFilterModal() {
+            document.getElementById('filter-modal').classList.remove('hidden');
+        }
+        function closeFilterModal() {
+            document.getElementById('filter-modal').classList.add('hidden');
+        }
+        function setModalCat(cat, btn) {
+            selectedCategory = cat;
+            document.querySelectorAll('.m-cat').forEach(b => b.className = 'm-cat px-3.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer');
+            btn.className = 'm-cat px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown cursor-pointer';
+            applyFilters();
+        }
+        function setModalItem(item, btn) {
+            selectedItemType = item;
+            document.querySelectorAll('.m-item').forEach(b => b.className = 'm-item px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer');
+            btn.className = 'm-item px-3 py-1.5 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown cursor-pointer';
+            applyFilters();
+        }
+        function applyModalFilters() {
+            maxRadiusKm = parseInt(document.getElementById('distance-slider').value, 10);
+            onlyOpenNow = document.getElementById('open-now-toggle').checked;
+            document.getElementById('radius-label').textContent = maxRadiusKm + ' km';
+            updateRadiusCircle();
+            applyFilters();
+            closeFilterModal();
+        }
+
+        // Initial Boot
+        document.getElementById('simulate-arrival-button').classList.toggle(
+            'hidden',
+            !CircleMapsAPI.ENABLE_DEMO_SIMULATION
+        );
+        updateRadiusCircle();
+        renderPlaces(placesData);
+        requestUserLocation().catch(error => {
+            console.warn('Unable to access current location:', error);
+        });
+        document.getElementById('distance-slider').addEventListener('input', event => {
+            maxRadiusKm = Number(event.currentTarget.value);
+            document.getElementById('radius-label').textContent = `${maxRadiusKm} km`;
+            updateRadiusCircle();
+            applyFilters();
+        });
+        document.getElementById('open-now-toggle').addEventListener('change', event => {
+            onlyOpenNow = event.currentTarget.checked;
+            applyFilters();
+        });
+        applyFilters();
+    </script>
+</body>
+
+</html>

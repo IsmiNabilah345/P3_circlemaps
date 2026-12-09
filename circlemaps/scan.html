@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Item - CircleMaps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#1F452C',
+              primary: '#275338',
+              medium: '#3D694B',
+              soft: '#EDF5EE',
+              bg: '#F7F9F6',
+              yellow: '#F5DC8C',
+              yellowSoft: '#F8E39E',
+              brown: '#423105',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes scanLine {
+      0%, 100% { top: 8%; }
+      50% { top: 88%; }
+    }
+    .animate-scan-line {
+      animation: scanLine 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Desktop Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-16 flex flex-nowrap items-center justify-between gap-2">
+      <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold text-brand-dark tracking-tight block leading-none">CircleMaps</span>
+          <span class="hidden lg:block text-[10px] text-brand-medium font-medium">Every Item Has a Next Destination</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+        <a href="home.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Home</span>
+        </a>
+        <a href="map.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Map</span>
+        </a>
+        <a href="scan.html" class="px-2 lg:px-3 py-1.5 rounded-xl bg-white text-brand-primary font-semibold text-xs shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Scan Item</span>
+        </a>
+        <a href="history.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="notifications.html" class="relative w-10 h-10 rounded-xl bg-brand-bg hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center border border-slate-200/70 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </a>
+        <a href="profile.html" class="flex shrink-0 items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-slate-100/80 transition whitespace-nowrap">
+          <div id="header-avatar" class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">U</div>
+          <span id="header-username" class="hidden sm:block text-xs font-semibold text-slate-700 whitespace-nowrap">User</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: CAMERA & UPLOAD SCANNER STUDIO                    -->
+    <!-- ========================================================= -->
+    <section id="view-scanner" class="space-y-6">
+      <div class="flex items-center justify-start gap-3">
+        <a href="home.html" aria-label="Close scan" class="w-10 h-10 shrink-0 rounded-full bg-white border border-slate-200 hover:bg-brand-soft text-slate-600 hover:text-brand-primary flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Scan Your Item</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Scan today, a cleaner tomorrow — use your webcam or pick an image from your gallery.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 max-w-3xl mx-auto">
+        
+        <!-- Viewfinder / Upload Preview -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs flex flex-col justify-between">
+          
+          <!-- Camera / Image Frame -->
+          <div class="relative w-full aspect-[4/3] rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
+            
+            <!-- Live Webcam Video -->
+            <video id="webcam-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+
+            <!-- Selected / Uploaded Image Preview -->
+            <img id="preview-image" alt="Item Preview" class="hidden w-full h-full object-cover opacity-90" />
+
+            <div id="preview-placeholder" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/75 text-center">
+              <i data-lucide="image-plus" class="w-10 h-10"></i>
+              <p class="text-sm">Upload a photo or use your webcam to begin.</p>
+            </div>
+
+            <!-- Viewfinder Overlay Corners -->
+            <div class="absolute inset-6 pointer-events-none">
+              <div class="w-8 h-8 border-t-4 border-l-4 border-white/90 rounded-tl-xl absolute top-0 left-0"></div>
+              <div class="w-8 h-8 border-t-4 border-r-4 border-white/90 rounded-tr-xl absolute top-0 right-0"></div>
+              <div class="w-8 h-8 border-b-4 border-l-4 border-white/90 rounded-bl-xl absolute bottom-0 left-0"></div>
+              <div class="w-8 h-8 border-b-4 border-r-4 border-white/90 rounded-br-xl absolute bottom-0 right-0"></div>
+            </div>
+
+            <!-- Animated Laser Line when scanning -->
+            <div id="scan-laser" class="hidden absolute left-6 right-6 h-0.5 bg-brand-yellow shadow-[0_0_15px_#F5DC8C] animate-scan-line"></div>
+
+            <!-- Top Status Pill -->
+            <div class="absolute top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-black/55 backdrop-blur-xs text-white text-[11px] font-medium flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="viewfinder-label">Ready to Scan</span>
+            </div>
+
+            <!-- Analyzing Overlay -->
+            <div id="analyzing-overlay" class="hidden absolute inset-0 bg-brand-dark/75 backdrop-blur-xs flex flex-col items-center justify-center text-white p-6 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-3 animate-pulse">
+                <i data-lucide="sparkles" class="w-6 h-6 text-brand-yellow"></i>
+              </div>
+              <p class="text-sm font-bold">Identifying item & material...</p>
+              <p class="text-xs text-brand-soft/80 mt-1">Matching with nearby circular destinations</p>
+            </div>
+          </div>
+
+          <!-- Bottom Camera Controls (Adapted from Figma Camera Bar) -->
+          <div class="mt-5 flex items-center justify-between gap-3">
+            <!-- Upload from PC -->
+            <label class="px-4 py-2.5 rounded-xl bg-brand-bg hover:bg-brand-soft border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand-primary flex items-center gap-2 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>Upload Photo</span>
+              <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+
+            <!-- Primary Shutter / Scan Button -->
+            <button onclick="runScan()" class="px-6 py-3 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm flex items-center gap-2 shadow-md cursor-pointer transition">
+              <i data-lucide="scan" class="w-4 h-4"></i>
+              <span>Scan Item Now</span>
+            </button>
+
+            <!-- Toggle Laptop Webcam -->
+            <button id="btn-webcam" onclick="toggleWebcam()" class="px-4 py-2.5 rounded-xl bg-brand-bg hover:bg-brand-soft border border-slate-200 text-xs font-semibold text-slate-700 hover:text-brand-primary flex items-center gap-2 cursor-pointer transition">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span id="webcam-btn-text">Use Webcam</span>
+            </button>
+          </div>
+          <label for="item-description" class="block mt-4">
+            <span class="text-xs font-semibold text-slate-700">Item condition (optional)</span>
+            <textarea id="item-description" rows="2" maxlength="500" placeholder="Describe damage or condition, e.g. torn, cracked, broken, or needs repair." class="mt-1 w-full resize-y rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:outline-none"></textarea>
+            <span class="text-[11px] text-slate-500">Your photo and description are analyzed together. Mention any damage or repair needs you can see.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: SCAN RESULT & 4 DESTINATION ACTIONS               -->
+    <!-- ========================================================= -->
+    <section id="view-result" class="hidden max-w-4xl mx-auto space-y-6">
+      
+      <!-- Top Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="resetToScanner()" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:bg-brand-soft text-slate-700 flex items-center justify-center cursor-pointer transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Scan Result</h1>
+            <p class="text-xs text-slate-500">Here's what we found from your item.</p>
+          </div>
+        </div>
+        <span class="px-3 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">
+        Condition-Based
+        </span>
+      </div>
+
+      <!-- Identified Item Summary Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-2xs flex flex-col sm:flex-row gap-5 items-start">
+        <div class="relative w-full sm:w-40 h-44 sm:h-40 rounded-2xl overflow-hidden shrink-0 bg-slate-100">
+          <img id="result-img" alt="Scanned Item" class="w-full h-full object-cover" />
+          <span class="absolute bottom-2 left-2 right-2 py-1 px-2 rounded-full bg-brand-dark/90 text-white text-[10px] font-bold text-center flex items-center justify-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Image Preview</span>
+          </span>
+        </div>
+
+        <div class="flex-1 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span id="result-action-pill" class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary text-[11px] font-bold">
+              Donate
+            </span>
+            <span class="text-[11px] text-slate-400">• Cotton / Fleece Material</span>
+          </div>
+
+          <h2 id="result-item-name" class="text-2xl font-extrabold text-slate-900">Hoodie</h2>
+
+          <p id="result-description" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            This item appears to be a hoodie in clean, wearable condition. It can be donated to someone in need or given a second life through local charities.
+          </p>
+          <p id="result-reason" class="text-xs text-slate-500 leading-relaxed"></p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-4 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">Condition:</span>
+              <span id="result-condition" class="px-2.5 py-0.5 rounded-full bg-brand-yellowSoft text-brand-brown font-bold">Good</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">Recommended Places:</span>
+              <span id="recommended-place-count" class="font-bold text-slate-800">Nearby</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Action Selector ("What can you do with this item?") -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900">What can you do with this item?</h3>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="action-cards">
+          <!-- Donate -->
+          <button type="button" onclick="selectResultAction('Donate', this)" class="action-card p-4 rounded-2xl bg-brand-medium text-white text-left shadow-sm transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center mb-3">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+            </div>
+            <p class="text-sm font-bold">Donate</p>
+            <p class="text-[11px] opacity-85 mt-0.5 leading-snug">Give to someone in need</p>
+          </button>
+
+          <!-- Repair -->
+          <button type="button" onclick="selectResultAction('Repair', this)" class="action-card p-4 rounded-2xl bg-white hover:bg-brand-soft/60 border border-slate-200/80 text-slate-800 text-left transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center mb-3">
+              <i data-lucide="wrench" class="w-4 h-4"></i>
+            </div>
+            <p class="text-sm font-bold">Repair</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Fix & extend its lifespan</p>
+          </button>
+
+          <!-- Recycle -->
+          <button type="button" onclick="selectResultAction('Recycle', this)" class="action-card p-4 rounded-2xl bg-white hover:bg-brand-soft/60 border border-slate-200/80 text-slate-800 text-left transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center mb-3">
+              <i data-lucide="recycle" class="w-4 h-4"></i>
+            </div>
+            <p class="text-sm font-bold">Recycle</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Process materials responsibly</p>
+          </button>
+
+          <!-- Sell -->
+          <button type="button" onclick="selectResultAction('Sell', this)" class="action-card p-4 rounded-2xl bg-white hover:bg-brand-soft/60 border border-slate-200/80 text-slate-800 text-left transition cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-brand-yellowSoft/70 text-brand-brown flex items-center justify-center mb-3">
+              <i data-lucide="tag" class="w-4 h-4"></i>
+            </div>
+            <p class="text-sm font-bold">Sell</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Earn value from pre-loved item</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recommended Nearby Places List -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">Nearby Places</h3>
+          <a href="map.html" class="text-xs font-bold text-brand-primary hover:underline">Open Full Map →</a>
+        </div>
+
+        <p id="result-location-notice" class="hidden text-xs text-amber-700" role="status"></p>
+        <div id="result-places-list" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Bottom Scan Another Item CTA -->
+      <div class="pt-2">
+        <button onclick="resetToScanner()" class="w-full py-3.5 rounded-2xl bg-brand-medium hover:bg-brand-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition">
+          <i data-lucide="scan" class="w-4 h-4"></i>
+          <span>Scan Another Item</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    let webcamStream = null;
+    let selectedImage = '';
+    let currentItemName = '';
+    let serverScanLocations = [];
+    let serverScanCategory = '';
+    let serverScanAction = '';
+    let serverScanReason = '';
+    let scanLocationAvailable = false;
+    let scanInProgress = false;
+
+    function escapeScanHTML(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function scanImageURL(value) {
+      return /^https?:\/\//i.test(value || '')
+        ? value
+        : 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23EDF5EE%22/%3E%3Cpath d=%22M18 42l10-11 7 7 5-5 7 9H18zm6-17a3 3 0 110-6 3 3 0 010 6z%22 fill=%22%233D694B%22/%3E%3C/svg%3E';
+    }
+
+    const actionRecommendations = {
+      Donate: {
+        condition: 'Good',
+        desc: 'Choose items that are clean and usable for donation to a community or social hub.'
+      },
+      Repair: {
+        condition: 'Fair',
+        desc: 'Repair the item first to extend its useful life. Donate or sell it once it is working again.'
+      },
+      Recycle: {
+        condition: 'Worn',
+        desc: 'Sort the material and use a suitable recycling or waste-bank location.'
+      },
+      Sell: {
+        condition: 'Good',
+        desc: 'Sell only if the item is functional, in good condition, and has relevant resale value.'
+      }
+    };
+
+    // Toggle Laptop Webcam
+    async function toggleWebcam() {
+      const video = document.getElementById('webcam-video');
+      const img = document.getElementById('preview-image');
+      const placeholder = document.getElementById('preview-placeholder');
+      const btnText = document.getElementById('webcam-btn-text');
+      const label = document.getElementById('viewfinder-label');
+
+      if (webcamStream) {
+        stopWebcam();
+        return;
+      }
+
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = webcamStream;
+        video.classList.remove('hidden');
+        img.classList.add('hidden');
+        placeholder.classList.add('hidden');
+        btnText.textContent = 'Stop Webcam';
+        label.textContent = 'Live Webcam Active';
+      } catch (err) {
+        alert('Could not access laptop webcam. Please allow camera permission or upload a photo.');
+      }
+    }
+
+    function stopWebcam() {
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+      }
+      const video = document.getElementById('webcam-video');
+      const image = document.getElementById('preview-image');
+      const placeholder = document.getElementById('preview-placeholder');
+      video.classList.add('hidden');
+      video.srcObject = null;
+      if (selectedImage) {
+        image.src = selectedImage;
+        image.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        image.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+      document.getElementById('webcam-btn-text').textContent = 'Use Webcam';
+      document.getElementById('viewfinder-label').textContent = 'Ready to Scan';
+    }
+
+    // Upload Custom File from Computer
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Please choose a valid image file.');
+        event.target.value = '';
+        return;
+      }
+      selectedImage = '';
+      currentItemName = '';
+      stopWebcam();
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedImage = e.target.result;
+        currentItemName = file.name.replace(/\.[^/.]+$/, '').trim() || 'Scanned Item';
+        const img = document.getElementById('preview-image');
+        img.src = selectedImage;
+        img.classList.remove('hidden');
+        document.getElementById('preview-placeholder').classList.add('hidden');
+        document.getElementById('viewfinder-label').textContent = 'Custom Image Loaded';
+
+        document.getElementById('view-scanner').classList.remove('hidden');
+      };
+      reader.onerror = function() {
+        stopWebcam();
+        alert('The selected photo could not be read. Please choose another image.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function compressScanImage(dataURL) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = function() {
+          const maxDimension = 640;
+          const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            reject(new Error('The selected photo could not be prepared for analysis.'));
+            return;
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        image.onerror = () => reject(new Error('The selected photo could not be opened.'));
+        image.src = dataURL;
+      });
+    }
+
+    function getScanLocation() {
+      return new Promise((resolve, reject) => {
+        if (!window.isSecureContext || !navigator.geolocation) {
+          reject(new Error('Location access requires HTTPS or localhost and a browser that supports location.'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(position => {
+          resolve({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+        }, reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 60000
+        });
+      });
+    }
+
+    async function runScan() {
+      const laser = document.getElementById('scan-laser');
+      const overlay = document.getElementById('analyzing-overlay');
+      const scanButton = document.querySelector('button[onclick="runScan()"]');
+      if (scanInProgress) return;
+
+      // Capture snapshot if webcam is running
+      if (webcamStream) {
+        const video = document.getElementById('webcam-video');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          alert('The camera image could not be captured. Please try again or upload a photo.');
+          return;
+        }
+        context.drawImage(video, 0, 0);
+        selectedImage = canvas.toDataURL('image/jpeg', 0.82);
+        currentItemName = 'Scanned Item';
+        stopWebcam();
+      }
+
+      if (!selectedImage) {
+        alert('Upload a photo or turn on the webcam before scanning.');
+        return;
+      }
+
+      const chosen = { name: currentItemName || 'Scanned Item', img: selectedImage };
+      const description = document.getElementById('item-description').value.trim();
+      scanInProgress = true;
+      scanButton.disabled = true;
+      laser.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      document.getElementById('analyzing-overlay').querySelector('p.text-sm').textContent =
+        'Getting your location and analyzing item...';
+      let scanResult;
+      let scanLocation = null;
+      try {
+        try {
+          scanLocation = await getScanLocation();
+        } catch (error) {
+          console.warn('Unable to get location for scan recommendations:', error);
+        }
+        const imageURL = await compressScanImage(chosen.img);
+        scanResult = await CircleMapsAPI.scanItem(chosen.name, description, imageURL, scanLocation);
+      } catch (error) {
+        if (!CircleMapsAPI.isAuthRedirectError(error) && !CircleMapsAPI.isSessionChangedError(error)) {
+          alert(error.message || 'The item scan could not be analyzed. Please try again.');
+        }
+        return;
+      } finally {
+        scanInProgress = false;
+        scanButton.disabled = false;
+        laser.classList.add('hidden');
+        overlay.classList.add('hidden');
+      }
+
+      document.getElementById('view-scanner').classList.add('hidden');
+      document.getElementById('result-img').src = chosen.img;
+      document.getElementById('result-item-name').textContent = scanResult.scan.item_name || chosen.name;
+      document.getElementById('view-result').classList.remove('hidden');
+      scanLocationAvailable = Boolean(scanLocation);
+      serverScanLocations = scanLocationAvailable
+        ? (scanResult.locations || []).slice().sort((a, b) => Number(a.distance_km) - Number(b.distance_km))
+        : [];
+      serverScanCategory = scanResult.recommended_category;
+      serverScanAction = scanResult.scan.recommended_action;
+      serverScanReason = scanResult.recommendation_reason;
+      const locationNotice = document.getElementById('result-location-notice');
+      locationNotice.textContent = scanLocationAvailable
+        ? ''
+        : 'Location is unavailable, so nearby recommendations are hidden. Allow location access and scan again.';
+      locationNotice.classList.toggle('hidden', scanLocationAvailable);
+      document.getElementById('result-condition').textContent = scanResult.scan.classification;
+      const action = serverScanCategory;
+      const actionBtn = Array.from(document.querySelectorAll('.action-card')).find(button =>
+        button.textContent.trim().startsWith(action)
+      );
+      selectResultAction(action, actionBtn);
+      document.getElementById('result-condition').textContent = scanResult.scan.classification;
+    }
+
+    // Switch Between Donate / Repair / Recycle / Sell in Scan Result
+    function selectResultAction(action, btn) {
+      // Reset card styles
+      document.querySelectorAll('.action-card').forEach(card => {
+        card.className = 'action-card p-4 rounded-2xl bg-white hover:bg-brand-soft/60 border border-slate-200/80 text-slate-800 text-left transition cursor-pointer';
+      });
+      // Highlight selected card
+      btn.className = 'action-card p-4 rounded-2xl bg-brand-medium text-white text-left shadow-sm transition cursor-pointer';
+
+      const rec = actionRecommendations[action];
+      document.getElementById('result-action-pill').textContent = action;
+      const isServerRecommendation = serverScanCategory === action;
+      document.getElementById('result-condition').textContent = isServerRecommendation
+        ? document.getElementById('result-condition').textContent
+        : rec.condition;
+      document.getElementById('result-description').textContent = isServerRecommendation ? serverScanAction : rec.desc;
+      document.getElementById('result-reason').textContent = isServerRecommendation ? serverScanReason : '';
+
+      const listContainer = document.getElementById('result-places-list');
+      const livePlaces = serverScanCategory === action ? serverScanLocations.map(place => ({
+        name: place.name,
+        dist: `${Number(place.distance_km || 0).toFixed(1)} km`,
+        area: place.area || '',
+        hours: place.hours || 'Hours unavailable',
+        rating: Number(place.rating || 0).toFixed(1),
+        img: scanImageURL(place.image_url)
+      })) : null;
+      document.getElementById('recommended-place-count').textContent =
+        serverScanCategory === action ? `${livePlaces.length} Places Near` : 'Nearby';
+      if (serverScanCategory === action && livePlaces.length === 0) {
+        listContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500">No nearby places found for this action.</p>';
+        return;
+      }
+      if (!isServerRecommendation) {
+        listContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500">No nearby places found for this action.</p>';
+        return;
+      }
+      listContainer.innerHTML = livePlaces.map(p => `
+        <a href="map.html" class="bg-white p-3.5 rounded-2xl border border-slate-100 hover:border-brand-primary/35 shadow-2xs hover:shadow-sm transition flex items-start gap-3">
+          <img src="${escapeScanHTML(scanImageURL(p.img))}" alt="${escapeScanHTML(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-100" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-1">
+              <h4 class="text-xs font-bold text-slate-900 truncate">${escapeScanHTML(p.name)}</h4>
+              <span class="text-[11px] font-bold text-amber-500 shrink-0">★ ${escapeScanHTML(p.rating)}</span>
+            </div>
+            <p class="text-[10px] font-semibold text-brand-medium mt-0.5">${action}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5 truncate">📍 ${escapeScanHTML(p.dist)} • ${escapeScanHTML(p.area)}</p>
+            <p class="text-[10px] text-emerald-700 font-medium mt-0.5">🕒 ${escapeScanHTML(p.hours)}</p>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function resetToScanner() {
+      document.getElementById('view-result').classList.add('hidden');
+      document.getElementById('view-scanner').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

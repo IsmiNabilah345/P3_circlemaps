@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications - CircleMaps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#1F452C',
+              primary: '#275338',
+              medium: '#3D694B',
+              soft: '#EDF5EE',
+              bg: '#F7F9F6',
+              yellow: '#F5DC8C',
+              yellowSoft: '#F8E39E',
+              brown: '#423105',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-16 flex flex-nowrap items-center justify-between gap-2">
+      <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </div>
+        <span class="text-lg font-bold text-brand-dark tracking-tight">CircleMaps</span>
+      </a>
+
+      <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+        <a href="home.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Home</span>
+        </a>
+        <a href="map.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Map</span>
+        </a>
+        <a href="scan.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Scan Item</span>
+        </a>
+        <a href="history.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="notifications.html" class="relative w-10 h-10 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center border border-brand-primary/20">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </a>
+        <a href="profile.html" class="flex shrink-0 items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-slate-100/80 transition whitespace-nowrap">
+          <div id="header-avatar" class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">
+            U
+          </div>
+          <span id="header-username" class="hidden sm:block text-xs font-semibold text-slate-700 whitespace-nowrap">User</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    
+    <!-- Back & Header -->
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3.5">
+        <a href="home.html" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-brand-primary/30 hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center transition shadow-2xs">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Notifications</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Stay updated with your impact</p>
+        </div>
+      </div>
+
+      <button id="mark-all-read" onclick="markAllRead()" disabled class="text-xs font-semibold text-brand-primary hover:underline cursor-pointer disabled:opacity-50">
+        Mark all as read
+      </button>
+    </div>
+
+    <!-- Filter Tabs (All, Updates, Reminders, Activities) -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6" id="filter-tabs">
+      <button onclick="filterNotifs('all', this)" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown shadow-2xs transition cursor-pointer">
+        All
+      </button>
+      <button onclick="filterNotifs('updates', this)" class="tab-btn px-5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70 transition cursor-pointer">
+        Updates
+      </button>
+      <button onclick="filterNotifs('reminders', this)" class="tab-btn px-5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70 transition cursor-pointer">
+        Reminders
+      </button>
+      <button onclick="filterNotifs('activities', this)" class="tab-btn px-5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70 transition cursor-pointer">
+        Activities
+      </button>
+    </div>
+
+    <!-- Notification Sections -->
+    <div class="space-y-3" id="notif-container" aria-live="polite" aria-busy="true">
+      <div aria-hidden="true" class="h-20 rounded-2xl border border-slate-100 bg-white p-4 animate-pulse">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-slate-100 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-3 w-1/3 rounded bg-slate-100"></div>
+            <div class="h-2.5 w-2/3 rounded bg-slate-100"></div>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" class="h-20 rounded-2xl border border-slate-100 bg-white p-4 animate-pulse">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-slate-100 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-3 w-1/3 rounded bg-slate-100"></div>
+            <div class="h-2.5 w-2/3 rounded bg-slate-100"></div>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" class="h-20 rounded-2xl border border-slate-100 bg-white p-4 animate-pulse">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-slate-100 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-3 w-1/3 rounded bg-slate-100"></div>
+            <div class="h-2.5 w-2/3 rounded bg-slate-100"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+    let activeNotificationFilter = 'all';
+    const markAllReadButton = document.getElementById('mark-all-read');
+
+    function filterNotifs(category, btn) {
+      activeNotificationFilter = category;
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.className = 'tab-btn px-5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70 transition cursor-pointer';
+      });
+      btn.className = 'tab-btn px-5 py-2 rounded-full text-xs font-bold bg-brand-yellowSoft text-brand-brown shadow-2xs transition cursor-pointer';
+      applyNotificationFilter();
+    }
+
+    function applyNotificationFilter() {
+      const items = document.querySelectorAll('.notif-item');
+      items.forEach(item => {
+        if (activeNotificationFilter === 'all' || item.dataset.category === activeNotificationFilter) {
+          item.classList.remove('hidden');
+          item.classList.add('flex');
+        } else {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        }
+      });
+
+      // Hide empty date groups
+      document.querySelectorAll('.notif-group').forEach(group => {
+        const visibleItems = group.querySelectorAll('.notif-item:not(.hidden)');
+        if (visibleItems.length === 0) {
+          group.classList.add('hidden');
+        } else {
+          group.classList.remove('hidden');
+        }
+      });
+    }
+
+    function notificationCategory(category) {
+      const value = (category || '').toLowerCase();
+      if (value.includes('remind')) return 'reminders';
+      if (value.includes('activit')) return 'activities';
+      return 'updates';
+    }
+
+    async function loadNotifications() {
+      const requestToken = CircleMapsAPI.getToken();
+      try {
+        const [notifications, profile] = await Promise.all([
+          CircleMapsAPI.request('/notifications'),
+          CircleMapsAPI.request('/profile')
+        ]);
+        if (requestToken !== CircleMapsAPI.getToken()) {
+          return;
+        }
+        if (!Array.isArray(notifications)) {
+          throw new Error('The server returned an invalid notifications list.');
+        }
+        if (profile) {
+          CircleMapsAPI.setCurrentUser(profile);
+        }
+
+        const groups = new Map();
+        notifications.forEach(notification => {
+          const date = new Date(notification.created_at);
+          const age = Math.floor((Date.now() - date.getTime()) / 86400000);
+          const groupName = age < 1 ? 'Today' : age < 2 ? 'Earlier' : age < 7 ? 'This Week' : 'Earlier';
+          if (!groups.has(groupName)) groups.set(groupName, []);
+          groups.get(groupName).push(notification);
+        });
+
+        const container = document.getElementById('notif-container');
+        container.replaceChildren();
+        container.setAttribute('aria-busy', 'false');
+        if (notifications.length === 0) {
+          const emptyState = document.createElement('p');
+          emptyState.className = 'rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500';
+          emptyState.textContent = 'No notifications yet.';
+          container.appendChild(emptyState);
+        }
+        groups.forEach((items, groupName) => {
+          const section = document.createElement('section');
+          section.className = 'notif-group space-y-2.5';
+          section.dataset.group = groupName.toLowerCase().replace(/\s+/g, '-');
+          const heading = document.createElement('h2');
+          heading.className = 'text-xs font-bold uppercase tracking-wider text-slate-400 px-1';
+          heading.textContent = groupName;
+          section.appendChild(heading);
+          items.forEach(item => {
+            const category = notificationCategory(item.category);
+            const card = document.createElement('div');
+            card.className = 'notif-item bg-white p-4 rounded-2xl border border-slate-100 hover:border-brand-primary/25 shadow-2xs flex items-center justify-between gap-4 transition';
+            card.dataset.category = category;
+            const content = document.createElement('div');
+            content.className = 'flex items-center gap-3.5 min-w-0';
+            const icon = document.createElement('div');
+            icon.className = 'w-11 h-11 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0';
+            const iconName = category === 'reminders' ? 'clock' : category === 'activities' ? 'leaf' : 'map-pin';
+            icon.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5"></i>`;
+            const text = document.createElement('div');
+            text.className = 'min-w-0';
+            const title = document.createElement('h3');
+            title.className = 'text-sm font-bold text-slate-900 truncate';
+            title.textContent = item.title;
+            const message = document.createElement('p');
+            message.className = 'text-xs text-slate-500 mt-0.5 line-clamp-1';
+            message.textContent = item.message;
+            text.append(title, message);
+            content.append(icon, text);
+            const meta = document.createElement('div');
+            meta.className = 'flex items-center gap-1.5 text-[11px] text-slate-400 shrink-0';
+            if (!item.is_read) {
+              const unread = document.createElement('span');
+              unread.className = 'unread-dot w-2 h-2 rounded-full bg-brand-primary';
+              meta.appendChild(unread);
+            }
+            const age = Math.max(0, Math.floor((Date.now() - new Date(item.created_at).getTime()) / 3600000));
+            const time = document.createElement('span');
+            time.textContent = age < 1 ? 'now' : age < 24 ? `${age}h ago` : `${Math.floor(age / 24)}d ago`;
+            const chevron = document.createElement('i');
+            chevron.dataset.lucide = 'chevron-right';
+            chevron.className = 'w-3.5 h-3.5';
+            meta.append(time, chevron);
+            card.append(content, meta);
+            section.appendChild(card);
+          });
+          container.appendChild(section);
+        });
+        lucide.createIcons();
+        applyNotificationFilter();
+        CircleMapsAPI.setNotificationBadge(notifications.some(notification => !notification.is_read));
+      } catch (error) {
+        const isSessionChange = CircleMapsAPI.isSessionChangedError(error);
+        if (!(error instanceof TypeError) && !CircleMapsAPI.isAuthRedirectError(error) && !isSessionChange) {
+          alert(error.message || 'Notifications could not be loaded.');
+        }
+        const container = document.getElementById('notif-container');
+        container.replaceChildren();
+        container.setAttribute('aria-busy', 'false');
+        if (!CircleMapsAPI.isAuthRedirectError(error) && !isSessionChange) {
+          const errorState = document.createElement('p');
+          errorState.className = 'rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500';
+          errorState.textContent = 'Notifications could not be loaded.';
+          container.appendChild(errorState);
+        }
+      } finally {
+        markAllReadButton.disabled = false;
+      }
+    }
+
+    async function markAllRead() {
+      markAllReadButton.disabled = true;
+      try {
+        await CircleMapsAPI.request('/notifications/read-all', { method: 'PATCH' });
+        await loadNotifications();
+      } catch (error) {
+        if (!CircleMapsAPI.isAuthRedirectError(error) && !CircleMapsAPI.isSessionChangedError(error)) {
+          alert(error.message || 'Notifications could not be updated.');
+        }
+      } finally {
+        markAllReadButton.disabled = false;
+      }
+    }
+
+    window.addEventListener('circlemaps:sessionchange', () => {
+      const container = document.getElementById('notif-container');
+      container.replaceChildren();
+      container.setAttribute('aria-busy', 'true');
+      CircleMapsAPI.setNotificationBadge(false);
+      window.location.reload();
+    });
+    loadNotifications();
+  </script>
+</body>
+</html>

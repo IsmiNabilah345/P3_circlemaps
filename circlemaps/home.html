@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home - CircleMaps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#1F452C',
+              primary: '#275338',
+              medium: '#3D694B',
+              soft: '#EDF5EE',
+              bg: '#F7F9F6',
+              yellow: '#F5DC8C',
+              yellowSoft: '#F8E39E',
+              brown: '#423105',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Desktop Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-16 flex flex-nowrap items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold text-brand-dark tracking-tight block leading-none">CircleMaps</span>
+          <span class="hidden lg:block text-[10px] text-brand-medium font-medium">Every Item Has a Next Destination</span>
+        </div>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+        <a href="home.html" class="px-2 lg:px-3 py-1.5 rounded-xl bg-white text-brand-primary font-semibold text-xs shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Home</span>
+        </a>
+        <a href="map.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Map</span>
+        </a>
+        <a href="scan.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Scan Item</span>
+        </a>
+        <a href="history.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <!-- Right Actions: Notifications & Profile -->
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="notifications.html" title="Notifications" class="relative w-10 h-10 rounded-xl bg-brand-bg hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center border border-slate-200/70 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </a>
+
+        <a href="profile.html" class="flex shrink-0 items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-slate-100/80 border border-transparent hover:border-slate-200/60 transition whitespace-nowrap">
+          <div id="header-avatar" class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">
+            U
+          </div>
+          <span id="header-username" class="hidden sm:block text-xs font-semibold text-slate-700 whitespace-nowrap">User</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    
+    <!-- Greeting Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+      <div>
+        <h1 id="greeting-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Hi, User 👋</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Ready to give your items a next destination?</p>
+      </div>
+      <a href="scan.html" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-dark text-white text-xs font-semibold shadow-sm transition sm:hidden">
+        <i data-lucide="scan-line" class="w-4 h-4"></i>
+        <span>Scan an Item</span>
+      </a>
+    </div>
+
+    <!-- Desktop 12-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- LEFT MAIN COLUMN (8 cols) -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        <!-- Hero Action Banner: Give it a next life -->
+        <div class="bg-brand-soft rounded-3xl p-6 sm:p-8 border border-brand-primary/10 relative overflow-hidden">
+          <div class="w-48 h-48 rounded-full bg-white/50 blur-2xl absolute -right-10 -bottom-10 pointer-events-none"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center relative z-10">
+            <!-- Left Text & 4 Pillars -->
+            <div class="sm:col-span-7 space-y-4">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-dark leading-tight">
+                  Give it a <br />next life.
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                  Scan an item and discover its best circular destination.
+                </p>
+              </div>
+
+              <!-- 4 Category Icons -->
+              <div class="flex items-center gap-3 pt-1">
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-full bg-white text-brand-primary flex items-center justify-center shadow-2xs">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-700">Donate</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-full bg-white text-brand-primary flex items-center justify-center shadow-2xs">
+                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-700">Repair</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-full bg-white text-brand-primary flex items-center justify-center shadow-2xs">
+                    <i data-lucide="recycle" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-700">Recycle</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-full bg-white text-brand-brown flex items-center justify-center shadow-2xs">
+                    <i data-lucide="tag" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-700">Sell</span>
+                </div>
+              </div>
+
+              <!-- Full CTA Button -->
+              <div class="pt-1">
+                <a href="scan.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-brand-medium hover:bg-brand-primary text-white font-semibold text-sm shadow-sm transition">
+                  <i data-lucide="scan" class="w-4 h-4"></i>
+                  <span>Scan an item</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Illustration Card -->
+            <div class="sm:col-span-5 flex justify-center">
+              <div class="w-44 bg-white rounded-2xl p-4 shadow-md border border-slate-100 relative">
+                <div class="aspect-square rounded-xl bg-brand-bg border-2 border-dashed border-brand-medium/40 flex flex-col items-center justify-center relative">
+                  <i data-lucide="shirt" class="w-14 h-14 text-brand-medium"></i>
+                  <span class="mt-2 px-2.5 py-0.5 rounded-full bg-brand-dark text-white text-[10px] font-medium">
+                    Identifying...
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Insight Card -->
+        <div class="bg-brand-yellowSoft/45 rounded-3xl p-6 border border-brand-yellow/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-md">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-brown">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>AI Insight</span>
+            </div>
+            <p class="text-sm font-medium text-slate-800 leading-relaxed">
+              You have <span class="font-bold text-brand-dark">3 items</span> that may still have value. Let's find them a new destination.
+            </p>
+            <div class="pt-1">
+              <a href="scan.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-medium hover:bg-brand-primary text-white text-xs font-semibold transition">
+                <span>Explore</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Decorative Item Cluster -->
+          <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+            <div class="w-12 h-12 rounded-2xl bg-brand-medium/15 text-brand-primary flex items-center justify-center">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-white shadow-xs text-brand-brown flex items-center justify-center">
+              <i data-lucide="laptop" class="w-7 h-7"></i>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-yellow/60 text-brand-brown flex items-center justify-center">
+              <i data-lucide="package" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nearby Circular Places -->
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Nearby Circular Places</h3>
+            <a href="map.html" class="text-xs font-semibold text-brand-primary hover:underline flex items-center gap-1">
+              <span>See Map</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <div id="home-nearby-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-live="polite" aria-busy="true">
+            <div aria-hidden="true" class="h-24 rounded-2xl bg-white border border-slate-100 p-4 animate-pulse">
+              <div class="flex gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-slate-100 shrink-0"></div>
+                <div class="flex-1 space-y-2 py-1">
+                  <div class="h-3 w-3/4 rounded bg-slate-100"></div>
+                  <div class="h-2.5 w-1/2 rounded bg-slate-100"></div>
+                  <div class="h-2.5 w-1/3 rounded bg-slate-100"></div>
+                </div>
+              </div>
+            </div>
+            <div aria-hidden="true" class="h-24 rounded-2xl bg-white border border-slate-100 p-4 animate-pulse">
+              <div class="flex gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-slate-100 shrink-0"></div>
+                <div class="flex-1 space-y-2 py-1">
+                  <div class="h-3 w-3/4 rounded bg-slate-100"></div>
+                  <div class="h-2.5 w-1/2 rounded bg-slate-100"></div>
+                  <div class="h-2.5 w-1/3 rounded bg-slate-100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT STATS COLUMN (4 cols) -->
+      <div class="lg:col-span-4 space-y-6">
+        
+        <!-- Your Circular Score Card -->
+        <a href="impact.html" class="block bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs cursor-pointer transition hover:border-brand-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-800">Your Circular Score</h3>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </div>
+
+          <div class="flex items-center gap-5">
+            <!-- SVG Circular Gauge -->
+            <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-brand-soft" stroke-width="3.5" stroke="currentColor" fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="home-score-ring" class="text-brand-primary" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span id="home-circular-score" class="absolute text-xl font-extrabold text-slate-400">--</span>
+            </div>
+
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">
+                out of 1,000
+              </span>
+            </div>
+          </div>
+
+          <p class="text-xs font-medium text-slate-600 mt-4 pt-3.5 border-t border-slate-100">
+            You're making a bigger impact!
+          </p>
+        </a>
+
+        <!-- Your Impact Card -->
+        <a href="impact.html" class="block bg-white rounded-3xl p-6 border border-slate-100 shadow-2xs cursor-pointer transition hover:border-brand-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-sm font-bold text-slate-800">Your Impact</h3>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-2xl bg-brand-bg">
+              <div class="w-7 h-7 mx-auto rounded-lg bg-brand-soft text-brand-primary flex items-center justify-center mb-1.5">
+                <i data-lucide="leaf" class="w-3.5 h-3.5"></i>
+              </div>
+              <p id="home-waste" class="text-sm font-extrabold text-slate-400">-- kg</p>
+              <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">Waste Diverted</p>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-brand-bg">
+              <div class="w-7 h-7 mx-auto rounded-lg bg-brand-soft text-brand-primary flex items-center justify-center mb-1.5">
+                <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>
+              </div>
+              <p id="home-co2" class="text-sm font-extrabold text-slate-400">-- kg</p>
+              <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">CO₂ Saved</p>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-brand-bg">
+              <div class="w-7 h-7 mx-auto rounded-lg bg-brand-yellowSoft/60 text-brand-brown flex items-center justify-center mb-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </div>
+              <p id="home-items-saved" class="text-sm font-extrabold text-slate-400">--</p>
+              <p class="text-[10px] text-slate-500 mt-0.5 leading-tight">Items Circulated</p>
+            </div>
+          </div>
+        </a>
+
+        <!-- Floating AI Circle Assistant Card -->
+        <div class="bg-brand-dark text-white rounded-3xl p-5 flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-brand-medium flex items-center justify-center shrink-0">
+              <i data-lucide="bot" class="w-6 h-6 text-brand-yellow"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold">AI Circle Assistant</h4>
+              <p class="text-[11px] text-brand-soft/80">Ask tips on sorting & recycling</p>
+            </div>
+          </div>
+          <button id="open-chat" type="button" class="px-3.5 py-2 rounded-xl bg-brand-yellow text-brand-brown font-bold text-xs hover:bg-brand-yellowSoft transition cursor-pointer">
+            Chat
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-slate-950/40 p-4 items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="chat-title" aria-hidden="true">
+    <section class="w-full max-w-lg bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
+      <header class="flex items-center justify-between gap-4 px-5 py-4 bg-brand-dark text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-medium flex items-center justify-center text-brand-yellow">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="chat-title" class="text-sm font-bold">AI Circle Assistant</h2>
+            <p class="text-[11px] text-brand-soft/80">Personalized tips from your CircleMaps data</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clear-chat" type="button" class="rounded-lg px-2.5 py-2 text-[11px] font-semibold text-brand-soft hover:bg-white/10 transition cursor-pointer disabled:opacity-50">Clear history</button>
+          <button id="close-chat" type="button" aria-label="Close chat" class="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 min-h-48" role="log" aria-live="polite">
+        <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-brand-bg px-4 py-3 text-sm text-slate-700">
+          Hi! Ask me about your circular impact or nearby places to donate, repair, sell, or recycle.
+        </div>
+      </div>
+      <p id="chat-status" class="hidden px-5 pb-2 text-xs text-slate-500" role="status">Finding a helpful answer...</p>
+      <form id="chat-form" class="flex items-end gap-2 border-t border-slate-100 p-4">
+        <label for="chat-input" class="sr-only">Your message</label>
+        <textarea id="chat-input" rows="1" maxlength="1000" required placeholder="Ask a question..." class="min-h-11 max-h-28 flex-1 resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/15"></textarea>
+        <button id="send-chat" type="submit" class="h-11 shrink-0 rounded-xl bg-brand-primary px-4 text-white hover:bg-brand-dark transition disabled:cursor-not-allowed disabled:opacity-60" aria-label="Send message">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden sticky bottom-0 z-40 bg-white border-t border-slate-100 px-4 py-2 flex items-center justify-around">
+    <a href="home.html" class="flex flex-col items-center text-brand-primary text-[10px] font-bold">
+      <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+      <span>Home</span>
+    </a>
+    <a href="map.html" class="flex flex-col items-center text-slate-400 text-[10px] font-medium">
+      <i data-lucide="map" class="w-5 h-5 mb-0.5"></i>
+      <span>Map</span>
+    </a>
+    <a href="scan.html" class="w-12 h-12 -mt-6 rounded-full bg-brand-primary text-white flex items-center justify-center shadow-lg">
+      <i data-lucide="scan-line" class="w-5 h-5"></i>
+    </a>
+    <a href="history.html" class="flex flex-col items-center text-slate-400 text-[10px] font-medium">
+      <i data-lucide="clock" class="w-5 h-5 mb-0.5"></i>
+      <span>History</span>
+    </a>
+    <a href="profile.html" class="flex flex-col items-center text-slate-400 text-[10px] font-medium">
+      <i data-lucide="user" class="w-5 h-5 mb-0.5"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    const chatModal = document.getElementById('chat-modal');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatStatus = document.getElementById('chat-status');
+    const sendChatButton = document.getElementById('send-chat');
+    const clearChatButton = document.getElementById('clear-chat');
+    let chatHistoryLoaded = false;
+    let chatHistoryLoading = null;
+
+    function setChatOpen(isOpen) {
+      chatModal.classList.toggle('hidden', !isOpen);
+      chatModal.classList.toggle('flex', isOpen);
+      chatModal.setAttribute('aria-hidden', String(!isOpen));
+      if (isOpen) {
+        loadChatHistory();
+        chatInput.focus();
+      }
+    }
+
+    function addChatMessage(content, role) {
+      const message = document.createElement('div');
+      message.className = role === 'user'
+        ? 'max-w-[85%] ml-auto rounded-2xl rounded-tr-md bg-brand-primary px-4 py-3 text-sm text-white'
+        : 'max-w-[85%] rounded-2xl rounded-tl-md bg-brand-bg px-4 py-3 text-sm text-slate-700';
+      message.textContent = content;
+      chatMessages.appendChild(message);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function showChatWelcome() {
+      chatMessages.replaceChildren();
+      addChatMessage('Hi! Ask me about your circular impact or nearby places to donate, repair, sell, or recycle.', 'assistant');
+    }
+
+    async function loadChatHistory() {
+      if (chatHistoryLoaded || chatHistoryLoading) return chatHistoryLoading;
+      chatHistoryLoading = (async () => {
+        clearChatButton.disabled = true;
+        sendChatButton.disabled = true;
+        try {
+          const history = await CircleMapsAPI.getAIChatHistory();
+          chatMessages.replaceChildren();
+          if (Array.isArray(history) && history.length > 0) {
+            history.forEach(entry => addChatMessage(entry.message, entry.sender));
+          } else {
+            showChatWelcome();
+          }
+          chatHistoryLoaded = true;
+        } catch (error) {
+          if (!CircleMapsAPI.isAuthRedirectError(error)) {
+            console.error('Could not load AI chat history.', error);
+            showChatWelcome();
+            addChatMessage('Chat history could not be loaded. Please try again.', 'assistant');
+          }
+        } finally {
+          clearChatButton.disabled = false;
+          sendChatButton.disabled = false;
+          chatHistoryLoading = null;
+        }
+      })();
+      return chatHistoryLoading;
+    }
+
+    document.getElementById('open-chat').addEventListener('click', () => setChatOpen(true));
+    document.getElementById('close-chat').addEventListener('click', () => setChatOpen(false));
+    clearChatButton.addEventListener('click', async () => {
+      if (!window.confirm('Clear chat history? This cannot be undone.')) return;
+      clearChatButton.disabled = true;
+      try {
+        await CircleMapsAPI.clearAIChatHistory();
+        chatHistoryLoaded = true;
+        showChatWelcome();
+      } catch (error) {
+        if (!CircleMapsAPI.isAuthRedirectError(error)) {
+          console.error('Could not clear AI chat history.', error);
+          alert('Chat history could not be cleared. Please try again.');
+        }
+      } finally {
+        clearChatButton.disabled = false;
+      }
+    });
+    chatModal.addEventListener('click', event => {
+      if (event.target === chatModal) setChatOpen(false);
+    });
+    chatInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!sendChatButton.disabled) chatForm.requestSubmit();
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !chatModal.classList.contains('hidden')) setChatOpen(false);
+    });
+    chatForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message || sendChatButton.disabled) return;
+
+      chatInput.value = '';
+      chatStatus.classList.remove('hidden');
+      sendChatButton.disabled = true;
+      clearChatButton.disabled = true;
+      try {
+        addChatMessage(message, 'user');
+        const result = await CircleMapsAPI.sendAIChatMessage(message);
+        addChatMessage(result.reply, 'assistant');
+      } catch (error) {
+        if (!CircleMapsAPI.isAuthRedirectError(error)) {
+          addChatMessage(error.message || 'The assistant could not respond. Please try again.', 'assistant');
+        }
+      } finally {
+        chatStatus.classList.add('hidden');
+        sendChatButton.disabled = false;
+        clearChatButton.disabled = false;
+        chatInput.focus();
+      }
+    });
+
+    function homeDashboardCacheKey() {
+      try {
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        return user && typeof user.id === 'string' && user.id
+          ? `circlemaps:home-dashboard:${user.id}`
+          : null;
+      } catch (error) {
+        console.warn('Could not read the cached CircleMaps user.', error);
+        return null;
+      }
+    }
+
+    function readHomeSnapshot() {
+      const cacheKey = homeDashboardCacheKey();
+      if (!cacheKey) return {};
+      try {
+        const snapshot = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (!snapshot || typeof snapshot !== 'object') return {};
+        return {
+          impact: snapshot.impact && typeof snapshot.impact === 'object' ? snapshot.impact : null,
+          locations: Array.isArray(snapshot.locations)
+            ? snapshot.locations.filter(place => place && typeof place === 'object').slice(0, 2)
+            : null
+        };
+      } catch (error) {
+        console.warn('Could not read the cached CircleMaps dashboard.', error);
+        return {};
+      }
+    }
+
+    let homeSnapshot = readHomeSnapshot();
+
+    function saveHomeSnapshot() {
+      const cacheKey = homeDashboardCacheKey();
+      if (!cacheKey) return;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(homeSnapshot));
+      } catch (error) {
+        console.warn('Could not save the CircleMaps dashboard snapshot.', error);
+      }
+    }
+
+    function renderHomeImpact(impact) {
+      const score = Number(impact.circular_score);
+      const scoreElement = document.getElementById('home-circular-score');
+      const wasteElement = document.getElementById('home-waste');
+      const co2Element = document.getElementById('home-co2');
+      const itemsElement = document.getElementById('home-items-saved');
+
+      scoreElement.textContent = Number.isFinite(score) ? score : '--';
+      scoreElement.classList.replace('text-slate-400', 'text-brand-dark');
+      document.getElementById('home-score-ring').setAttribute(
+        'stroke-dasharray',
+        `${Number.isFinite(score) ? Math.min(Math.max(score / 10, 0), 100) : 0}, 100`
+      );
+      wasteElement.textContent = `${Number(impact.waste_diverted_kg || 0).toFixed(1)} kg`;
+      co2Element.textContent = `${Number(impact.co2_saved_kg || 0).toFixed(1)} kg`;
+      itemsElement.textContent = Number(impact.items_saved) || 0;
+      [wasteElement, co2Element, itemsElement].forEach(element => {
+        element.classList.replace('text-slate-400', 'text-slate-900');
+      });
+    }
+
+    function renderHomePlaces(places) {
+      const container = document.getElementById('home-nearby-list');
+      container.replaceChildren();
+      container.setAttribute('aria-busy', 'false');
+      if (places.length === 0) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'col-span-full rounded-2xl border border-slate-100 bg-white p-4 text-xs text-slate-500';
+        emptyState.textContent = 'No nearby circular places found.';
+        container.appendChild(emptyState);
+        return;
+      }
+
+      places.forEach(place => {
+        const card = document.createElement('a');
+        card.href = 'map.html';
+        card.className = 'bg-white p-4 rounded-2xl border border-slate-100 hover:border-brand-primary/30 shadow-2xs hover:shadow-sm transition flex items-start gap-3.5';
+        const details = document.createElement('div');
+        details.className = 'min-w-0 flex-1';
+        const title = document.createElement('h4');
+        title.className = 'text-sm font-bold text-slate-800 truncate';
+        title.textContent = place.name || '';
+        const distance = document.createElement('span');
+        distance.className = 'text-[11px] font-semibold text-brand-primary shrink-0';
+        distance.textContent = `${Number(place.distance_km || 0).toFixed(1)} km`;
+        const heading = document.createElement('div');
+        heading.className = 'flex items-center justify-between gap-2';
+        heading.append(title, distance);
+        const tags = document.createElement('p');
+        tags.className = 'text-xs text-slate-500 mt-0.5 truncate';
+        tags.textContent = (Array.isArray(place.tags) ? place.tags : []).join(', ') || place.address || '';
+        const badges = document.createElement('div');
+        badges.className = 'flex items-center gap-1.5 mt-2';
+        const category = document.createElement('span');
+        category.className = 'px-2 py-0.5 rounded-md bg-brand-soft text-brand-primary text-[10px] font-semibold';
+        category.textContent = place.category || '';
+        badges.appendChild(category);
+        if (place.is_open) {
+          const open = document.createElement('span');
+          open.className = 'px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-medium';
+          open.textContent = 'Open Now';
+          badges.appendChild(open);
+        }
+        details.append(heading, tags, badges);
+        const icon = document.createElement('div');
+        icon.className = 'w-11 h-11 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0';
+        icon.innerHTML = '<i data-lucide="map-pin" class="w-5 h-5"></i>';
+        card.append(icon, details);
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderHomeSnapshot() {
+      if (homeSnapshot.impact) renderHomeImpact(homeSnapshot.impact);
+      if (Array.isArray(homeSnapshot.locations)) renderHomePlaces(homeSnapshot.locations);
+    }
+
+    async function loadHomeData() {
+      const profileRequest = CircleMapsAPI.request('/profile').then(profile => {
+        CircleMapsAPI.setCurrentUser(profile);
+        saveHomeSnapshot();
+        return profile;
+      });
+      const impactRequest = CircleMapsAPI.request('/impact').then(impact => {
+        homeSnapshot.impact = impact;
+        renderHomeImpact(impact);
+        saveHomeSnapshot();
+        return impact;
+      });
+      const locationsRequest = CircleMapsAPI.request('/locations/nearby?lat=-6.9025&lng=107.6188&radius=12&limit=2').then(result => {
+        homeSnapshot.locations = Array.isArray(result.locations) ? result.locations.slice(0, 2) : [];
+        renderHomePlaces(homeSnapshot.locations);
+        saveHomeSnapshot();
+        return result;
+      });
+      const results = await Promise.allSettled([profileRequest, impactRequest, locationsRequest]);
+      const failedRequest = results.find(result =>
+        result.status === 'rejected' &&
+        !(result.reason instanceof TypeError) &&
+        !CircleMapsAPI.isAuthRedirectError(result.reason)
+      );
+      if (failedRequest) alert(failedRequest.reason.message || 'Some dashboard data could not be loaded.');
+    }
+
+    renderHomeSnapshot();
+    loadHomeData();
+  </script>
+</body>
+</html>

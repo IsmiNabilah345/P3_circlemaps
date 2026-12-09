@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Circular Score & Impact - CircleMaps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#1F452C',
+              primary: '#275338',
+              medium: '#3D694B',
+              soft: '#EDF5EE',
+              bg: '#F7F9F6',
+              yellow: '#F5DC8C',
+              yellowSoft: '#F8E39E',
+              brown: '#423105',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-16 flex flex-nowrap items-center justify-between gap-2">
+      <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </div>
+        <span class="text-lg font-bold text-brand-dark tracking-tight">CircleMaps</span>
+      </a>
+
+      <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+        <a href="home.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Home</span>
+        </a>
+        <a href="map.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Map</span>
+        </a>
+        <a href="scan.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Scan Item</span>
+        </a>
+        <a href="history.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="notifications.html" class="relative w-10 h-10 rounded-xl bg-brand-bg hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center border border-slate-200/70 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </a>
+        <a href="profile.html" class="flex shrink-0 items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl hover:bg-slate-100/80 transition whitespace-nowrap">
+          <div id="header-avatar" class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">U</div>
+          <span id="header-username" class="hidden sm:block text-xs font-semibold text-slate-700 whitespace-nowrap">User</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    
+    <!-- Header Bar -->
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-3.5">
+        <a href="home.html" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-brand-primary/30 hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center transition shadow-2xs">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Your Circular Score & Impact</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Small actions, bigger change.</p>
+        </div>
+      </div>
+
+      <button onclick="shareImpact()" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center transition shadow-2xs cursor-pointer" title="Share Impact">
+        <i data-lucide="share" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Top Section: Score Ring + 4 Metrics Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+      
+      <!-- Circular Gauge Card (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-7 border border-slate-100 shadow-2xs flex flex-col items-center justify-center relative">
+        <div class="relative w-52 h-52 flex items-center justify-center">
+          <svg class="w-52 h-52 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" stroke="#EDF5EE" stroke-width="10" fill="none" />
+            <circle id="impact-score-ring" cx="60" cy="60" r="50" stroke="#3D694B" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="314.16" stroke-dashoffset="69.11" fill="none" />
+          </svg>
+
+          <!-- Center Text -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <i data-lucide="leaf" class="w-5 h-5 text-brand-primary mb-1"></i>
+            <span id="impact-score" class="text-4xl font-extrabold text-brand-dark tracking-tight">780</span>
+            <span class="text-xs text-slate-400 font-medium">out of 1,000</span>
+            <span class="mt-2 px-3 py-1 rounded-full bg-brand-yellowSoft text-brand-brown text-[11px] font-bold">
+              Great Progress!
+            </span>
+          </div>
+
+        </div>
+        <div class="mt-5 max-w-[220px] rounded-2xl bg-brand-yellowSoft px-4 py-2.5 text-center text-[11px] font-semibold leading-relaxed text-brand-brown shadow-sm border border-brand-yellow">
+          You're making a positive impact!
+        </div>
+      </div>
+
+      <!-- 4 Core Impact Metrics (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-7 border border-slate-100 shadow-2xs flex flex-col justify-center">
+        <h2 class="text-sm font-bold text-slate-800">Lifetime Environmental Summary</h2>
+        <p class="text-[11px] text-slate-500 mt-1 mb-4">Estimated from saved activities.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-brand-bg border border-slate-100 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-brand-yellowSoft/50 text-brand-brown flex items-center justify-center mb-2.5">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </div>
+            <p id="impact-scanned" class="text-xl font-extrabold text-slate-900">42</p>
+            <p class="text-[11px] text-slate-500 mt-1 leading-tight">Items Scanned</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-bg border border-slate-100 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-brand-yellowSoft/50 text-brand-brown flex items-center justify-center mb-2.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </div>
+            <p id="impact-saved" class="text-xl font-extrabold text-slate-900">28</p>
+            <p class="text-[11px] text-slate-500 mt-1 leading-tight">Items Diverted from Landfill</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-bg border border-slate-100 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-brand-yellowSoft/50 text-brand-brown flex items-center justify-center mb-2.5">
+              <span class="text-[10px] font-extrabold">CO₂</span>
+            </div>
+            <p id="impact-co2" class="text-xl font-extrabold text-slate-900">12.4 kg</p>
+            <p class="text-[11px] text-slate-500 mt-1 leading-tight">CO₂ Saved</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-bg border border-slate-100 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-brand-yellowSoft/50 text-brand-brown flex items-center justify-center mb-2.5">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </div>
+            <p id="impact-waste" class="text-xl font-extrabold text-slate-900">31.8 kg</p>
+            <p class="text-[11px] text-slate-500 mt-1 leading-tight">Waste Diverted</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Section: Your Impact Over Time -->
+    <div class="bg-white rounded-3xl p-7 border border-slate-100 shadow-2xs mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Your Impact Over Time</h2>
+          <p class="text-xs text-slate-500 mt-0.5">See how your actions create a better tomorrow.</p>
+        </div>
+
+        <select id="timeframe-select" onchange="updateChart(this.value)" class="px-4 py-2 rounded-full bg-brand-yellowSoft text-brand-brown text-xs font-bold focus:outline-none cursor-pointer w-fit">
+          <option value="month">This Month</option>
+          <option value="last-month">Last Month</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+        <!-- Bar Chart (7 cols) -->
+        <div class="md:col-span-7 grid grid-cols-4 gap-4 items-end h-48 pt-6 px-2">
+          <!-- Week 1 -->
+          <div class="flex flex-col items-center h-full justify-end">
+            <span id="val-w1" class="text-xs font-bold text-slate-600 mb-1.5">120</span>
+            <div id="bar-w1" class="w-full max-w-[54px] bg-[#C5D8C9] rounded-xl transition-all duration-500" style="height: 22%;"></div>
+            <span class="text-xs text-slate-500 mt-2.5 font-medium">Week 1</span>
+          </div>
+
+          <!-- Week 2 -->
+          <div class="flex flex-col items-center h-full justify-end">
+            <span id="val-w2" class="text-xs font-bold text-slate-600 mb-1.5">280</span>
+            <div id="bar-w2" class="w-full max-w-[54px] bg-[#96B99E] rounded-xl transition-all duration-500" style="height: 44%;"></div>
+            <span class="text-xs text-slate-500 mt-2.5 font-medium">Week 2</span>
+          </div>
+
+          <!-- Week 3 -->
+          <div class="flex flex-col items-center h-full justify-end">
+            <span id="val-w3" class="text-xs font-bold text-slate-600 mb-1.5">450</span>
+            <div id="bar-w3" class="w-full max-w-[54px] bg-[#669672] rounded-xl transition-all duration-500" style="height: 68%;"></div>
+            <span class="text-xs text-slate-500 mt-2.5 font-medium">Week 3</span>
+          </div>
+
+          <!-- Week 4 -->
+          <div class="flex flex-col items-center h-full justify-end">
+            <span id="val-w4" class="text-xs font-extrabold text-brand-dark mb-1.5">780</span>
+            <div id="bar-w4" class="w-full max-w-[54px] bg-brand-dark rounded-xl transition-all duration-500" style="height: 95%;"></div>
+            <span class="text-xs text-brand-dark font-bold mt-2.5">Week 4</span>
+          </div>
+        </div>
+
+        <!-- Growth Highlight Card (5 cols) -->
+        <div class="md:col-span-5 bg-brand-soft/65 rounded-2xl p-6 border border-brand-primary/15 flex flex-col justify-between h-full min-h-[165px]">
+          <div class="flex items-center justify-between">
+            <div class="w-9 h-9 rounded-xl bg-white text-brand-primary flex items-center justify-center shadow-2xs">
+              <i data-lucide="leaf" class="w-4 h-4"></i>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-brand-yellowSoft text-brand-brown flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <p id="growth-pct" class="text-3xl font-extrabold text-brand-dark">+62%</p>
+            <p class="text-xs text-slate-600 mt-1 font-medium">Higher impact than last month!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Your Top Actions -->
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Your Top Actions</h2>
+        <a href="history.html" class="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1">
+          <span>See All</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-brand-soft/60 border border-brand-primary/15 rounded-2xl p-5 text-center">
+          <i data-lucide="recycle" class="w-6 h-6 text-brand-primary mx-auto mb-2"></i>
+          <p id="action-recycled" class="text-2xl font-extrabold text-slate-900">18</p>
+          <p class="text-xs font-medium text-slate-600 mt-0.5">Recycled</p>
+        </div>
+
+        <div class="bg-brand-yellowSoft/40 border border-brand-yellow/60 rounded-2xl p-5 text-center">
+          <i data-lucide="gift" class="w-6 h-6 text-brand-brown mx-auto mb-2"></i>
+          <p id="action-donated" class="text-2xl font-extrabold text-slate-900">12</p>
+          <p class="text-xs font-medium text-slate-600 mt-0.5">Donated</p>
+        </div>
+
+        <div class="bg-brand-soft/60 border border-brand-primary/15 rounded-2xl p-5 text-center">
+          <i data-lucide="wrench" class="w-6 h-6 text-brand-primary mx-auto mb-2"></i>
+          <p id="action-repaired" class="text-2xl font-extrabold text-slate-900">8</p>
+          <p class="text-xs font-medium text-slate-600 mt-0.5">Repaired</p>
+        </div>
+
+        <div class="bg-brand-yellowSoft/40 border border-brand-yellow/60 rounded-2xl p-5 text-center">
+          <i data-lucide="tag" class="w-6 h-6 text-brand-brown mx-auto mb-2"></i>
+          <p id="action-sold" class="text-2xl font-extrabold text-slate-900">4</p>
+          <p class="text-xs font-medium text-slate-600 mt-0.5">Sold / Reused</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+    let currentImpact = { circular_score: 780, co2_saved_kg: 12.4 };
+
+    async function loadImpactData() {
+      try {
+        const [impact, profile] = await Promise.all([
+          CircleMapsAPI.request('/impact'),
+          CircleMapsAPI.request('/profile')
+        ]);
+        currentImpact = impact;
+        const score = Math.max(0, Math.min(Number(impact.circular_score) || 0, 1000));
+        document.getElementById('impact-score').textContent = score;
+        document.getElementById('impact-score-ring').setAttribute('stroke-dashoffset', `${314.16 * (1 - score / 1000)}`);
+        document.getElementById('impact-scanned').textContent = impact.items_scanned;
+        document.getElementById('impact-saved').textContent = impact.items_saved;
+        document.getElementById('impact-co2').textContent = `${Number(impact.co2_saved_kg || 0).toFixed(1)} kg`;
+        document.getElementById('impact-waste').textContent = `${Number(impact.waste_diverted_kg || 0).toFixed(1)} kg`;
+        CircleMapsAPI.setCurrentUser(profile);
+
+        const activities = await CircleMapsAPI.request('/activities');
+        const actionCount = action => activities.filter(item =>
+          (item.recommended_action || '').toLowerCase().includes(action.toLowerCase())
+        ).length;
+        document.getElementById('action-recycled').textContent = actionCount('recycl');
+        document.getElementById('action-donated').textContent = actionCount('donat');
+        document.getElementById('action-repaired').textContent = actionCount('repair');
+        document.getElementById('action-sold').textContent = actionCount('sell');
+      } catch (error) {
+        if (!(error instanceof TypeError) && !CircleMapsAPI.isAuthRedirectError(error)) {
+          alert(error.message || 'Impact data could not be loaded.');
+        }
+      }
+    }
+
+    loadImpactData();
+
+    function updateChart(period) {
+      const data = period === 'month'
+        ? { w1: 120, h1: '22%', w2: 280, h2: '44%', w3: 450, h3: '68%', w4: 780, h4: '95%', pct: '+62%' }
+        : { w1: 90, h1: '18%', w2: 190, h2: '34%', w3: 310, h3: '52%', w4: 480, h4: '72%', pct: '+28%' };
+
+      document.getElementById('val-w1').textContent = data.w1;
+      document.getElementById('bar-w1').style.height = data.h1;
+      document.getElementById('val-w2').textContent = data.w2;
+      document.getElementById('bar-w2').style.height = data.h2;
+      document.getElementById('val-w3').textContent = data.w3;
+      document.getElementById('bar-w3').style.height = data.h3;
+      document.getElementById('val-w4').textContent = data.w4;
+      document.getElementById('bar-w4').style.height = data.h4;
+      document.getElementById('growth-pct').textContent = data.pct;
+    }
+
+    function shareImpact() {
+      alert(`My CircleMaps Circular Score is ${currentImpact.circular_score}/1,000! ${Number(currentImpact.co2_saved_kg).toFixed(1)} kg of CO₂ saved so far.`);
+    }
+  </script>
+</body>
+</html>

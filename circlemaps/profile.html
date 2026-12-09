@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile & Settings - CircleMaps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="frontend/js/api.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#1F452C',
+              primary: '#275338',
+              medium: '#3D694B',
+              soft: '#EDF5EE',
+              bg: '#F7F9F6',
+              yellow: '#F5DC8C',
+              yellowSoft: '#F8E39E',
+              brown: '#423105',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Desktop Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:pl-6 sm:pr-8 h-16 flex flex-nowrap items-center justify-between gap-2">
+      <a href="home.html" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold text-brand-dark tracking-tight block leading-none">CircleMaps</span>
+          <span class="hidden lg:block text-[10px] text-brand-medium font-medium">Every Item Has a Next Destination</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap bg-brand-bg p-1 rounded-2xl border border-slate-200/60">
+        <a href="home.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Home</span>
+        </a>
+        <a href="map.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Map</span>
+        </a>
+        <a href="scan.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Scan Item</span>
+        </a>
+        <a href="history.html" class="px-2 lg:px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-primary font-medium text-xs transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a href="notifications.html" class="relative w-10 h-10 rounded-xl bg-brand-bg hover:bg-brand-soft text-slate-700 hover:text-brand-primary flex items-center justify-center border border-slate-200/70 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </a>
+        <a href="profile.html" class="flex shrink-0 items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl bg-brand-soft border border-brand-primary/20 whitespace-nowrap">
+          <div id="header-avatar" class="w-8 h-8 shrink-0 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center">U</div>
+          <span id="header-username" class="hidden sm:block text-xs font-bold text-brand-dark whitespace-nowrap">User</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Saved Changes Floating Toast -->
+  <div id="saved-toast" class="hidden fixed top-20 right-6 z-50 bg-white rounded-2xl p-4 shadow-xl border border-slate-100 flex items-center gap-3.5 max-w-sm animate-bounce">
+    <div class="w-9 h-9 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">
+      <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p class="text-xs font-extrabold text-slate-900">Saved Changes</p>
+      <p class="text-[11px] text-slate-500">Your Information Saved</p>
+    </div>
+    <button onclick="document.getElementById('saved-toast').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    
+    <div class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Profile</h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Manage your account and keep building a cleaner, greener tomorrow.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- ========================================================= -->
+      <!-- LEFT SIDEBAR: PROFILE SUMMARY & SETTINGS NAVIGATION       -->
+      <!-- ========================================================= -->
+      <aside class="lg:col-span-4 space-y-4">
+        
+        <!-- User Identity Card -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-2xs">
+          <div class="flex items-center gap-3.5">
+            <div class="relative shrink-0">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="User profile photo" class="w-14 h-14 rounded-full object-cover border-2 border-brand-soft" />
+              <span class="w-5 h-5 rounded-full bg-brand-primary text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 border-2 border-white">
+                <i data-lucide="check" class="w-3 h-3"></i>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <h2 id="sidebar-name" class="text-base font-extrabold text-slate-900 truncate">User</h2>
+              <p id="sidebar-email" class="text-xs text-slate-400 truncate">minabilah@email.com</p>
+              <p id="sidebar-bio" class="text-[11px] font-medium text-brand-medium mt-1 truncate">Small actions, bigger impact 🌱</p>
+            </div>
+          </div>
+
+          <!-- Membership Banner Pill -->
+          <button onclick="switchProfileTab('member', document.getElementById('nav-member'))" class="w-full mt-4 p-3 rounded-2xl bg-brand-bg hover:bg-brand-soft/70 border border-slate-200/70 flex items-center justify-between text-left transition cursor-pointer">
+            <div>
+              <p class="text-xs font-bold text-slate-800">CircleMaps Member</p>
+              <p class="text-[10px] text-slate-500">Keep going! You're making a difference.</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 block">Level</span>
+              <span class="text-xs font-extrabold text-brand-primary">Green Explorer</span>
+            </div>
+          </button>
+
+          <!-- Your Impact So Far Mini Summary -->
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-800">Your Impact So Far</span>
+              <a href="impact.html" class="text-[11px] font-semibold text-brand-primary hover:underline">Details →</a>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-brand-soft/50 p-3 rounded-2xl">
+              <div>
+                <p class="text-sm font-extrabold text-slate-900">12</p>
+                <p class="text-[10px] text-slate-500">Items Scanned</p>
+              </div>
+              <div class="border-x border-brand-primary/10">
+                <p class="text-sm font-extrabold text-slate-900">8</p>
+                <p class="text-[10px] text-slate-500">Circulated</p>
+              </div>
+              <div>
+                <p class="text-sm font-extrabold text-brand-primary">24.8 kg</p>
+                <p class="text-[10px] text-slate-500">Diverted</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Menu List -->
+        <div class="bg-white rounded-3xl p-2.5 border border-slate-100 shadow-2xs space-y-1">
+          <button id="nav-edit" onclick="switchProfileTab('edit', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl bg-brand-soft text-brand-primary font-bold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="user-pen" class="w-4 h-4"></i>
+              <span>Edit Profile</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+
+          <button id="nav-member" onclick="switchProfileTab('member', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="crown" class="w-4 h-4 text-brand-primary"></i>
+              <span>CircleMaps Member</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-brand-yellowSoft text-brand-brown text-[10px] font-bold">Free</span>
+          </button>
+
+          <button id="nav-saved" onclick="switchProfileTab('saved', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="bookmark" class="w-4 h-4 text-brand-primary"></i>
+              <span>My Saved Places</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button id="nav-about" onclick="switchProfileTab('about', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="info" class="w-4 h-4 text-brand-primary"></i>
+              <span>About CircleMaps</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <button id="nav-language" onclick="switchProfileTab('language', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="globe" class="w-4 h-4 text-brand-primary"></i>
+              <span>Language</span>
+            </span>
+            <span id="current-lang-label" class="text-[11px] text-slate-400 font-medium">English ›</span>
+          </button>
+
+          <button id="nav-help" onclick="switchProfileTab('help', this)" class="p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="help-circle" class="w-4 h-4 text-brand-primary"></i>
+              <span>Help & Support</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <div class="pt-1 border-t border-slate-100">
+            <a href="login.html" onclick="if (!confirm('Apakah Anda yakin ingin keluar?')) return false; CircleMapsAPI.clearSession();" class="w-full px-3.5 py-2.5 rounded-2xl text-red-600 hover:bg-red-50 font-semibold text-xs flex items-center gap-2.5 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT CONTENT PANE: DYNAMIC SUB-SCREENS                   -->
+      <!-- ========================================================= -->
+      <section class="lg:col-span-8">
+
+        <!-- 1. EDIT PROFILE PANEL -->
+        <div id="tab-edit" class="profile-panel bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Edit Profile</h2>
+              <p class="text-xs text-brand-medium font-medium">CircleMaps Member</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Verified Account</span>
+          </div>
+
+          <!-- Avatar Change -->
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="Profile" class="w-20 h-20 rounded-full object-cover border-4 border-brand-soft" />
+            <button type="button" onclick="alert('Profile photo picker opened!')" class="px-4 py-2 rounded-xl bg-brand-soft hover:bg-brand-primary hover:text-white text-brand-primary text-xs font-bold flex items-center gap-2 transition cursor-pointer">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>Change Profile Photo</span>
+            </button>
+          </div>
+
+          <!-- Personal Information Form -->
+          <form onsubmit="saveProfileChanges(event)" class="space-y-4">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand-primary flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-brand-primary inline-block"></span>
+              <span>Personal Information</span>
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Full Name</label>
+                <input id="input-fullname" type="text" value="User" required
+                  class="w-full px-4 py-2.5 rounded-xl bg-brand-bg border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-brand-primary transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Username / Circular Handle</label>
+                <div class="relative">
+                  <input id="input-handle" type="text" value="mina" required
+                    class="w-full pl-8 pr-24 py-2.5 rounded-xl bg-brand-bg border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-brand-primary transition" />
+                  <span class="text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2">@</span>
+                  <span class="px-2 py-0.5 rounded-md bg-brand-soft text-brand-primary text-[10px] font-bold absolute right-3 top-1/2 -translate-y-1/2">Available</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Email Address</label>
+                <div class="relative">
+                  <input id="input-email" type="email" value="minabilah@email.com" required
+                    class="w-full pl-4 pr-24 py-2.5 rounded-xl bg-brand-bg border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-brand-primary transition" />
+                  <span class="px-2 py-0.5 rounded-md bg-brand-soft text-brand-primary text-[10px] font-bold absolute right-3 top-1/2 -translate-y-1/2">✓ Verified</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Phone Number</label>
+                <input id="input-phone" type="text" value="+62 812-3456-7890"
+                  class="w-full px-4 py-2.5 rounded-xl bg-brand-bg border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-brand-primary transition" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label class="font-semibold text-slate-500">Circular Motto / Bio</label>
+                <span class="text-slate-400">29/100</span>
+              </div>
+              <textarea id="input-bio" rows="2" maxlength="100"
+                class="w-full px-4 py-2.5 rounded-xl bg-brand-bg border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-brand-primary transition">Small actions, bigger impact 🌱</textarea>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer transition">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. CIRCLEMAPS MEMBER PANEL -->
+        <div id="tab-member" class="profile-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-6">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">CircleMaps Member</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Choose a membership plan to unlock advanced item insights and community perks.</p>
+          </div>
+
+          <!-- 3 Tier Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <button type="button" onclick="selectPlan('free', this)" class="plan-card p-4 rounded-2xl border-2 border-brand-primary bg-brand-soft/40 text-center transition cursor-pointer">
+              <div class="w-9 h-9 mx-auto rounded-full bg-brand-primary text-white flex items-center justify-center mb-2">
+                <i data-lucide="leaf" class="w-4 h-4"></i>
+              </div>
+              <p class="text-sm font-extrabold text-slate-900">Free</p>
+              <p class="text-[11px] text-slate-500 mt-1">Get started with basic access</p>
+            </button>
+
+            <button type="button" onclick="selectPlan('member', this)" class="plan-card relative p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-primary/40 text-center transition cursor-pointer">
+              <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-brand-yellowSoft text-brand-brown text-[9px] font-extrabold uppercase tracking-wider">Most Popular</span>
+              <div class="w-9 h-9 mx-auto rounded-full bg-brand-soft text-brand-primary flex items-center justify-center mb-2">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+              </div>
+              <p class="text-sm font-extrabold text-slate-900">Circle Member</p>
+              <p class="text-[11px] text-slate-500 mt-1">More features for bigger impact</p>
+            </button>
+
+            <button type="button" onclick="selectPlan('pro', this)" class="plan-card p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-primary/40 text-center transition cursor-pointer">
+              <div class="w-9 h-9 mx-auto rounded-full bg-brand-yellowSoft/60 text-brand-brown flex items-center justify-center mb-2">
+                <i data-lucide="star" class="w-4 h-4"></i>
+              </div>
+              <p class="text-sm font-extrabold text-slate-900">Circle Pro</p>
+              <p class="text-[11px] text-slate-500 mt-1">For changemakers & organizations</p>
+            </button>
+          </div>
+
+          <!-- Active Plan Details Box -->
+          <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200/75 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-4">
+              <div>
+                <h3 id="plan-title" class="text-lg font-extrabold text-brand-dark">Free</h3>
+                <p id="plan-subtitle" class="text-xs text-slate-500">Start your circular journey today</p>
+              </div>
+              <div class="text-right">
+                <span id="plan-price" class="text-xl font-extrabold text-brand-dark">Rp 0</span>
+                <span class="text-[11px] text-slate-400 block">/month</span>
+              </div>
+            </div>
+
+            <ul id="plan-features" class="space-y-3 text-xs">
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-brand-yellowSoft/60 text-brand-brown flex items-center justify-center shrink-0"><i data-lucide="search" class="w-3.5 h-3.5"></i></span>
+                <div><strong class="text-slate-800 block">Basic scan analysis</strong><span class="text-slate-500">Identify common items and get simple suggestions</span></div>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i></span>
+                <div><strong class="text-slate-800 block">Track your basic impact</strong><span class="text-slate-500">See the number of items you've scanned</span></div>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-brand-yellowSoft/60 text-brand-brown flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>
+                <div><strong class="text-slate-800 block">Educational content</strong><span class="text-slate-500">Learn tips for a more sustainable lifestyle</span></div>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
+                <div><strong class="text-slate-800 block">Join the community</strong><span class="text-slate-500">Connect with people who care about the planet</span></div>
+              </li>
+            </ul>
+
+            <button id="plan-cta" onclick="alert('Membership updated!')" class="hidden w-full py-3 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm cursor-pointer transition">
+              Join Circle Member
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. MY SAVED PLACES PANEL -->
+        <div id="tab-saved" class="profile-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">My Saved Places</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Quickly access your bookmarked recycling, repair, and donation hubs.</p>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button onclick="filterSaved('All', this)" class="s-tab px-4 py-1.5 rounded-full text-xs font-bold bg-brand-medium text-white cursor-pointer">All</button>
+            <button onclick="filterSaved('Donate', this)" class="s-tab px-4 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Donate</button>
+            <button onclick="filterSaved('Repair', this)" class="s-tab px-4 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Repair</button>
+            <button onclick="filterSaved('Recycle', this)" class="s-tab px-4 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Recycle</button>
+            <button onclick="filterSaved('Sell', this)" class="s-tab px-4 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer">Sell</button>
+          </div>
+
+          <div id="saved-places-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 4. ABOUT CIRCLEMAPS PANEL -->
+        <div id="tab-about" class="profile-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-6">
+          <div class="bg-brand-soft/60 rounded-2xl p-6 border border-brand-primary/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-md">
+              <h2 class="text-2xl font-extrabold text-brand-dark leading-tight">A Cleaner Tomorrow, Together.</h2>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                CircleMaps is a platform that helps people make more sustainable choices by connecting everyday items with the right circular destinations — donate, repair, recycle, or sell.
+              </p>
+            </div>
+            <div class="w-24 h-24 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-primary shrink-0">
+              <i data-lucide="globe-2" class="w-12 h-12"></i>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-100 space-y-2">
+              <div class="w-9 h-9 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center">
+                <i data-lucide="target" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900">Our Mission</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                To make sustainable living easier and more accessible for everyone through technology, community, and real-world impact.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-100 space-y-2">
+              <div class="w-9 h-9 rounded-full bg-brand-yellowSoft/70 text-brand-brown flex items-center justify-center">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900">Our Vision</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                A world where every item finds a better future, and circular choices become a natural part of everyday life.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-brand-bg border border-slate-100 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Our Values</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Sustainability</span>
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Accessibility</span>
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Community</span>
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Innovation</span>
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Accountability</span>
+              <span class="px-3.5 py-1.5 rounded-full bg-brand-soft text-brand-primary text-xs font-bold">Positive Impact</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. LANGUAGE SETTINGS PANEL -->
+        <div id="tab-language" class="profile-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Language Settings</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select your preferred display language across CircleMaps.</p>
+          </div>
+
+          <div class="space-y-2.5" id="language-options">
+            <label data-language="id" onclick="selectLanguage('id', this)" class="lang-opt flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-brand-primary/40 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🇮🇩</span>
+                <div><p class="text-xs font-bold text-slate-900">Bahasa Indonesia</p><p class="text-[11px] text-slate-400">Bahasa Indonesia</p></div>
+              </div>
+              <input type="radio" name="lang" value="id" class="accent-brand-primary w-4 h-4" />
+            </label>
+
+            <label data-language="en" onclick="selectLanguage('en', this)" class="lang-opt flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-brand-primary/40 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🇬🇧</span>
+                <div><p class="text-xs font-bold text-slate-900">English</p><p class="text-[11px] text-slate-400">English</p></div>
+              </div>
+              <input type="radio" name="lang" value="en" class="accent-brand-primary w-4 h-4" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 6. HELP & SUPPORT PANEL -->
+        <div id="tab-help" class="profile-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xs space-y-6">
+          <!-- Help Categories Overview -->
+          <div id="help-main-view" class="space-y-5">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Help & Support</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Browse help categories to get the most out of CircleMaps.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button onclick="openHelpTopic('getting-started')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="compass" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Getting Started</h3><p class="text-[11px] text-slate-500 mt-0.5">Learn the basics of using CircleMaps</p></div>
+              </button>
+
+              <button onclick="openHelpTopic('scanning')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="scan-line" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Scanning & Item Information</h3><p class="text-[11px] text-slate-500 mt-0.5">How to scan, understand results, and get tips</p></div>
+              </button>
+
+              <button onclick="openHelpTopic('places')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Circular Places</h3><p class="text-[11px] text-slate-500 mt-0.5">Find repair, recycling, donation, and reuse hubs</p></div>
+              </button>
+
+              <button onclick="openHelpTopic('account')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-yellowSoft/60 text-brand-brown flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Account & Membership</h3><p class="text-[11px] text-slate-500 mt-0.5">Manage your account, subscription, and preferences</p></div>
+              </button>
+
+              <button onclick="openHelpTopic('technical')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="wrench" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Technical Support</h3><p class="text-[11px] text-slate-500 mt-0.5">Troubleshoot common app or map issues</p></div>
+              </button>
+
+              <button onclick="openHelpTopic('safety')" class="p-4 rounded-2xl bg-brand-bg hover:bg-brand-soft/60 border border-slate-200/70 text-left flex items-start gap-3 transition cursor-pointer">
+                <div class="w-9 h-9 rounded-xl bg-brand-soft text-brand-primary flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+                <div><h3 class="text-xs font-extrabold text-slate-900">Safety & Policy</h3><p class="text-[11px] text-slate-500 mt-0.5">Learn about safety guidelines, privacy, and policies</p></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Help Article Detail View -->
+          <div id="help-detail-view" class="hidden space-y-4">
+            <button onclick="closeHelpTopic()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:underline cursor-pointer">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Back to Help Categories</span>
+            </button>
+            <div id="help-article-content" class="space-y-4"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    // Tab Switcher
+    function switchProfileTab(tabKey, btn) {
+      document.querySelectorAll('.profile-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabKey}`).classList.remove('hidden');
+
+      document.querySelectorAll('.p-nav').forEach(b => {
+        b.className = 'p-nav w-full px-3.5 py-2.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold text-xs flex items-center justify-between transition cursor-pointer';
+      });
+      if (btn) {
+        btn.className = 'p-nav w-full px-3.5 py-2.5 rounded-2xl bg-brand-soft text-brand-primary font-bold text-xs flex items-center justify-between transition cursor-pointer';
+      }
+    }
+
+    // Save Edit Profile Form
+    async function saveProfileChanges(e) {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        const user = await CircleMapsAPI.request('/profile', {
+          method: 'PUT',
+          body: {
+            full_name: document.getElementById('input-fullname').value.trim(),
+            username: document.getElementById('input-handle').value.trim(),
+            email: document.getElementById('input-email').value.trim(),
+            phone: document.getElementById('input-phone').value.trim(),
+            bio: document.getElementById('input-bio').value.trim()
+          }
+        });
+        updateProfileForm(user);
+        const toast = document.getElementById('saved-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3500);
+      } catch (error) {
+        if (!CircleMapsAPI.isAuthRedirectError(error)) {
+          alert(error.message || 'Profile changes could not be saved.');
+        }
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function updateProfileForm(user) {
+      CircleMapsAPI.setCurrentUser(user);
+      document.getElementById('input-fullname').value = user.full_name || '';
+      document.getElementById('input-handle').value = user.username || '';
+      document.getElementById('input-email').value = user.email || '';
+      document.getElementById('input-phone').value = user.phone || '';
+      document.getElementById('input-bio').value = user.bio || '';
+      document.getElementById('sidebar-name').textContent = user.full_name || '';
+      document.getElementById('sidebar-email').textContent = user.email || '';
+      document.getElementById('sidebar-bio').textContent = user.bio || '';
+    }
+
+    async function loadProfileData() {
+      try {
+        const user = await CircleMapsAPI.request('/profile');
+        updateProfileForm(user);
+      } catch (error) {
+        if (!(error instanceof TypeError) && !CircleMapsAPI.isAuthRedirectError(error)) {
+          alert(error.message || 'Profile data could not be loaded.');
+        }
+      }
+    }
+
+    // Membership Plan Selector
+    const membershipPlans = {
+      free: {
+        title: 'Free',
+        subtitle: 'Start your circular journey today',
+        price: 'Rp 0',
+        cta: '',
+        features: [
+          ['Basic scan analysis', 'Identify common items and get simple suggestions'],
+          ['Track your basic impact', 'See the number of items you\'ve scanned'],
+          ['Educational content', 'Learn tips for a more sustainable lifestyle'],
+          ['Join the community', 'Connect with people who care about the planet']
+        ]
+      },
+      member: {
+        title: 'Circle Member',
+        subtitle: 'Do more good, every day',
+        price: 'Rp 25.000',
+        cta: 'Join Circle Member',
+        features: [
+          ['Unlimited access to nearby circular places', 'Find donation, repair, recycle, and sell points'],
+          ['Advanced scan analysis', 'Get more detailed insights about your items'],
+          ['Track your impact', 'See your circular journey and monthly reports'],
+          ['Exclusive circular tips & content', 'Learn and get inspired with sustainable living']
+        ]
+      },
+      pro: {
+        title: 'Circle Pro',
+        subtitle: 'Do more good, every day',
+        price: 'Rp 49.000',
+        cta: 'Join Circle Pro',
+        features: [
+          ['Unlimited access to nearby circular places', 'Find donation, repair, recycle, and sell points'],
+          ['Advanced scan analysis', 'Get more detailed insights about your items'],
+          ['Track your impact', 'See your circular journey and monthly reports'],
+          ['Special rewards & badges', 'Earn exclusive badges and join monthly challenges']
+        ]
+      }
+    };
+
+    function selectPlan(planKey, btn) {
+      document.querySelectorAll('.plan-card').forEach(c => {
+        c.className = 'plan-card relative p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-primary/40 text-center transition cursor-pointer';
+      });
+      btn.className = 'plan-card relative p-4 rounded-2xl border-2 border-brand-primary bg-brand-soft/40 text-center transition cursor-pointer';
+
+      const plan = membershipPlans[planKey];
+      document.getElementById('plan-title').textContent = plan.title;
+      document.getElementById('plan-subtitle').textContent = plan.subtitle;
+      document.getElementById('plan-price').textContent = plan.price;
+
+      const cta = document.getElementById('plan-cta');
+      if (plan.cta) {
+        cta.textContent = plan.cta;
+        cta.classList.remove('hidden');
+      } else {
+        cta.classList.add('hidden');
+      }
+
+      document.getElementById('plan-features').innerHTML = plan.features.map(([fTitle, fDesc]) => `
+        <li class="flex items-center gap-3">
+          <span class="w-7 h-7 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0">✓</span>
+          <div><strong class="text-slate-800 block">${fTitle}</strong><span class="text-slate-500">${fDesc}</span></div>
+        </li>
+      `).join('');
+    }
+
+    // Saved Places
+    let savedPlaces = [
+      { name: 'Bank Sampah Resik Babakan Sari', category: 'Recycle', rating: '5.0', dist: '9.0 km', area: 'Babakan Sari', hours: '09:00 - 16:00', img: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=400&q=80' },
+      { name: 'OtoXpert Bandung Peta', category: 'Repair', rating: '4.9', dist: '3.6 km', area: 'Astanaanyar', hours: '08:00 - 18:00', img: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Rumah Amal Salman', category: 'Donate', rating: '4.9', dist: '1.2 km', area: 'Lb. Siliwangi', hours: '08:00 - 17:00', img: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Bandung Pasar Loak', category: 'Sell', rating: '4.3', dist: '8.0 km', area: 'Astanaanyar', hours: '08:00 - 18:00', img: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=400&q=80' }
+    ];
+
+    function escapeProfileHTML(value) {
+      return String(value || '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    async function loadSavedPlaces() {
+      try {
+        const places = await CircleMapsAPI.request('/saved-places');
+        savedPlaces = places.map(saved => {
+          const place = saved.location;
+          return {
+            name: place.name,
+            category: place.category,
+            rating: Number(place.rating || 0).toFixed(1),
+            dist: place.distance_km == null ? '—' : `${Number(place.distance_km).toFixed(1)} km`,
+            area: place.area || '',
+            hours: place.hours || 'Hours unavailable',
+            img: /^https?:\/\//i.test(place.image_url || '')
+              ? place.image_url
+              : 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=400&q=80'
+          };
+        });
+        filterSaved('All');
+      } catch (error) {
+        if (!(error instanceof TypeError) && !CircleMapsAPI.isAuthRedirectError(error)) {
+          alert(error.message || 'Saved places could not be loaded.');
+        }
+      }
+    }
+
+    function filterSaved(cat, btn) {
+      if (btn) {
+        document.querySelectorAll('.s-tab').forEach(t => t.className = 's-tab px-4 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 cursor-pointer');
+        btn.className = 's-tab px-4 py-1.5 rounded-full text-xs font-bold bg-brand-medium text-white cursor-pointer';
+      }
+      const list = cat === 'All' ? savedPlaces : savedPlaces.filter(p => p.category === cat);
+      document.getElementById('saved-places-grid').innerHTML = list.map(p => `
+        <a href="map.html" class="p-3.5 rounded-2xl bg-brand-bg border border-slate-200/70 hover:border-brand-primary/35 flex items-start gap-3 transition">
+          <img src="${escapeProfileHTML(p.img)}" alt="${escapeProfileHTML(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+          <div class="min-w-0 flex-1">
+          <h4 class="text-xs font-bold text-slate-900 truncate">${escapeProfileHTML(p.name)}</h4>
+          <p class="text-[11px] font-semibold text-brand-primary mt-0.5">★ ${escapeProfileHTML(p.rating)} • ${escapeProfileHTML(p.category)}</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">📍 ${escapeProfileHTML(p.dist)} • ${escapeProfileHTML(p.area)}</p>
+          <p class="text-[10px] text-emerald-700 font-medium mt-0.5">🕒 ${escapeProfileHTML(p.hours)}</p>
+          </div>
+        </a>
+      `).join('');
+    }
+    filterSaved('All');
+    loadProfileData();
+    loadSavedPlaces();
+
+    function updateLanguageSelection(language) {
+      document.querySelectorAll('.lang-opt').forEach(label => {
+        const selected = label.dataset.language === language;
+        label.className = selected
+          ? 'lang-opt flex items-center justify-between p-4 rounded-2xl border-2 border-brand-primary bg-brand-soft/35 cursor-pointer transition'
+          : 'lang-opt flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-brand-primary/40 cursor-pointer transition';
+        label.querySelector('input[type="radio"]').checked = selected;
+      });
+      document.getElementById('current-lang-label').textContent =
+        `${language === 'id' ? 'Bahasa Indonesia' : 'English'} ›`;
+    }
+
+    function selectLanguage(language) {
+      CircleMapsAPI.setLanguage(language);
+      updateLanguageSelection(language);
+    }
+
+    updateLanguageSelection(CircleMapsAPI.getLanguage());
+
+    // Help Topics
+    const helpGuides = {
+      'getting-started': {
+        badge: 'Guide & Basics',
+        title: 'Welcome to CircleMaps',
+        desc: 'CircleMaps helps you discover, understand, and navigate circular places around you.',
+        items: [
+          ['Explore the Home page', 'Start from the Home page to discover nearby circular places, scan items, and access useful information.'],
+          ['Scan an Item', 'Use the Scan feature to identify an item and learn how it can be reused, repaired, donated, or recycled.'],
+          ['Discover Circular Places', 'Find recycling centers, repair shops, donation centers, and other circular facilities.'],
+          ['Save Places for Later', 'Save useful locations so you can easily find them again.']
+        ]
+      },
+      'scanning': {
+        badge: 'Guide & Basics',
+        title: 'Understand Items Better',
+        desc: 'CircleMaps helps you learn what you can do with an item instead of simply throwing it away.',
+        items: [
+          ['1. Scan an Item', 'Use your camera or upload a photo to scan an item you want to understand.'],
+          ['2. View Item Information', 'CircleMaps provides information about the item\'s material and possible circular actions.'],
+          ['3. Choose the Right Action', 'Use the information to decide whether the item can be recycled, reused, repaired, donated, or disposed of properly.']
+        ]
+      },
+      'places': {
+        badge: 'Guide & Places',
+        title: 'Find Places That Support Circular Living',
+        desc: 'CircleMaps helps you discover places where items can be repaired, reused, donated, or recycled.',
+        items: [
+          ['Recycling Centers', 'Places where recyclable materials can be collected and processed.'],
+          ['Repair Shops', 'Places where damaged items can be repaired instead of replaced.'],
+          ['Donation Centers', 'Places where usable items can be donated and given to others.'],
+          ['Reuse & Secondhand Stores', 'Places where items can be reused, resold, or given a second life.']
+        ]
+      },
+      'account': {
+        badge: 'Guide & Account',
+        title: 'Manage Your CircleMaps Account',
+        desc: 'Your account helps keep your CircleMaps experience organized and personalized.',
+        items: [
+          ['Profile & Preferences', 'Manage your personal information, circular motto, and behavior preferences.'],
+          ['Membership Tiers', 'Upgrade to Circle Member or Circle Pro to unlock advanced insights and monthly impact reports.']
+        ]
+      },
+      'technical': {
+        badge: 'Guide & Support',
+        title: 'Having Trouble Using CircleMaps?',
+        desc: 'Try these simple steps to solve common problems before contacting support.',
+        items: [
+          ['Location Is Not Working', 'Check that location services are enabled for CircleMaps and that your device can access your location.'],
+          ['Scan Is Not Working', 'Make sure camera permission is enabled and the item is clearly visible before scanning.'],
+          ['Map Is Not Loading', 'Check your internet connection and try opening the map again.']
+        ]
+      },
+      'safety': {
+        badge: 'Guide & Safety',
+        title: 'Using CircleMaps Safely',
+        desc: 'CircleMaps is designed to provide helpful information about circular practices and places.',
+        items: [
+          ['Follow Local Rules', 'Follow the rules and instructions provided by each place or facility.'],
+          ['Respect Restricted Areas', 'Do not enter areas that are restricted or not allowed for visitors.'],
+          ['Handle Materials Carefully', 'Always follow basic safety guidelines when handling, sorting, recycling, or disposing of materials.']
+        ]
+      }
+    };
+
+    function openHelpTopic(key) {
+      const guide = helpGuides[key];
+      document.getElementById('help-main-view').classList.add('hidden');
+      document.getElementById('help-detail-view').classList.remove('hidden');
+
+      document.getElementById('help-article-content').innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand-primary text-[11px] font-bold">${guide.badge}</span>
+        <h3 class="text-xl font-extrabold text-slate-900">${guide.title}</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">${guide.desc}</p>
+        <div class="space-y-3 pt-2">
+          ${guide.items.map(([t, d]) => `
+            <div class="p-4 rounded-2xl bg-brand-bg border border-slate-100">
+              <h4 class="text-xs font-extrabold text-slate-900">${t}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${d}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function closeHelpTopic() {
+      document.getElementById('help-detail-view').classList.add('hidden');
+      document.getElementById('help-main-view').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
